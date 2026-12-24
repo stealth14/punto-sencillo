@@ -1,0 +1,22 @@
+[
+  {
+    "id": "coffee",
+    "name": "Café",
+    "priceCents": 100
+  },
+  {
+    "id": "water",
+    "name": "Agua",
+    "priceCents": 50
+  },
+  {
+    "id": "cookie",
+    "name": "Galleta",
+    "priceCents": 75
+  },
+  {
+    "id": "juice",
+    "name": "Jugo",
+    "priceCents": 150
+  }
+]
