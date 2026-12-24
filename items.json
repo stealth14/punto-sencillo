@@ -1,22 +1,278 @@
 [
   {
-    "id": "coffee",
-    "name": "Café",
-    "priceCents": 100
+    "id": "continental",
+    "name": "Continental",
+    "priceCents": 250,
+    "category": "Desayunos"
   },
   {
-    "id": "water",
-    "name": "Agua",
-    "priceCents": 50
+    "id": "completo",
+    "name": "Completo",
+    "priceCents": 350,
+    "category": "Desayunos"
   },
   {
-    "id": "cookie",
-    "name": "Galleta",
-    "priceCents": 75
+    "id": "combo-bolon",
+    "name": "Combo bolón",
+    "priceCents": 275,
+    "category": "Desayunos",
+    "variantLabel": "Relleno",
+    "variants": [
+      {
+        "id": "queso",
+        "name": "Queso",
+        "priceCents": 275
+      },
+      {
+        "id": "chicharron",
+        "name": "Chicharrón",
+        "priceCents": 275
+      }
+    ]
   },
   {
-    "id": "juice",
+    "id": "tigrillo",
+    "name": "Tigrillo",
+    "priceCents": 375,
+    "category": "Desayunos"
+  },
+  {
+    "id": "seco-de-pollo",
+    "name": "Seco de pollo",
+    "priceCents": 250,
+    "category": "Secos"
+  },
+  {
+    "id": "seco-de-carne",
+    "name": "Seco de carne",
+    "priceCents": 250,
+    "category": "Secos"
+  },
+  {
+    "id": "guatita",
+    "name": "Guatita",
+    "priceCents": 250,
+    "category": "Secos"
+  },
+  {
+    "id": "quimbolo",
+    "name": "Quimbolo",
+    "priceCents": 125,
+    "category": "Extras"
+  },
+  {
+    "id": "humita",
+    "name": "Humita",
+    "priceCents": 125,
+    "category": "Extras"
+  },
+  {
+    "id": "tamal",
+    "name": "Tamal",
+    "priceCents": 150,
+    "category": "Extras"
+  },
+  {
+    "id": "empanada-de-viento",
+    "name": "Empanada de viento",
+    "priceCents": 50,
+    "category": "Extras"
+  },
+  {
+    "id": "huevo-frito",
+    "name": "Huevo frito",
+    "priceCents": 30,
+    "category": "Extras"
+  },
+  {
+    "id": "empanada-de-verde",
+    "name": "Empanada de verde",
+    "priceCents": 100,
+    "category": "Extras",
+    "variantLabel": "Relleno",
+    "variants": [
+      {
+        "id": "queso",
+        "name": "Queso",
+        "priceCents": 100
+      },
+      {
+        "id": "pollo",
+        "name": "Pollo",
+        "priceCents": 100
+      },
+      {
+        "id": "carne",
+        "name": "Carne",
+        "priceCents": 100
+      }
+    ]
+  },
+  {
+    "id": "porcion-jugo-de-carne",
+    "name": "Porción jugo de carne",
+    "priceCents": 75,
+    "category": "Extras"
+  },
+  {
+    "id": "sanduche",
+    "name": "Sanduche",
+    "priceCents": 125,
+    "category": "Extras"
+  },
+  {
+    "id": "bolon",
+    "name": "Bolón",
+    "priceCents": 125,
+    "category": "Extras",
+    "variantLabel": "Relleno",
+    "variants": [
+      {
+        "id": "queso",
+        "name": "Queso",
+        "priceCents": 125
+      },
+      {
+        "id": "chicharron",
+        "name": "Chicharrón",
+        "priceCents": 125
+      }
+    ]
+  },
+  {
+    "id": "tarrina",
+    "name": "Tarrina",
+    "priceCents": 25,
+    "category": "Extras"
+  },
+  {
+    "id": "jugos",
     "name": "Jugo",
-    "priceCents": 150
+    "priceCents": 100,
+    "category": "Bebidas",
+    "variantLabel": "Sabor",
+    "variants": [
+      {
+        "id": "frutilla",
+        "name": "Frutilla",
+        "priceCents": 100
+      },
+      {
+        "id": "guanabana",
+        "name": "Guanabana",
+        "priceCents": 100
+      },
+      {
+        "id": "mora",
+        "name": "Mora",
+        "priceCents": 100
+      },
+      {
+        "id": "tomate-de-arbol",
+        "name": "Tomate de árbol",
+        "priceCents": 100
+      }
+    ]
+  },
+  {
+    "id": "batidos",
+    "name": "Batido",
+    "priceCents": 175,
+    "category": "Bebidas",
+    "variantLabel": "Sabor",
+    "variants": [
+      {
+        "id": "frutilla",
+        "name": "Frutilla",
+        "priceCents": 175
+      },
+      {
+        "id": "guanabana",
+        "name": "Guanabana",
+        "priceCents": 175
+      },
+      {
+        "id": "mora",
+        "name": "Mora",
+        "priceCents": 175
+      },
+      {
+        "id": "tomate-de-arbol",
+        "name": "Tomate de árbol",
+        "priceCents": 175
+      }
+    ]
+  },
+  {
+    "id": "morocho",
+    "name": "Morocho",
+    "priceCents": 100,
+    "category": "Bebidas"
+  },
+  {
+    "id": "colada-morada",
+    "name": "Colada morada",
+    "priceCents": 100,
+    "category": "Bebidas"
+  },
+  {
+    "id": "cafe",
+    "name": "Cafe",
+    "priceCents": 50,
+    "category": "Bebidas"
+  },
+  {
+    "id": "leche-con-chocolate",
+    "name": "Leche con chocolate",
+    "priceCents": 100,
+    "category": "Bebidas"
+  },
+  {
+    "id": "agua-aromatica",
+    "name": "Agua aromática",
+    "priceCents": 50,
+    "category": "Bebidas"
+  },
+  {
+    "id": "gaseosa",
+    "name": "Gaseosa",
+    "priceCents": 50,
+    "category": "Bebidas"
+  },
+  {
+    "id": "fuze-tea",
+    "name": "Fuze tea",
+    "priceCents": 75,
+    "category": "Bebidas"
+  },
+  {
+    "id": "guitig",
+    "name": "Güitig",
+    "priceCents": 75,
+    "category": "Bebidas"
+  },
+  {
+    "id": "agua-cielo",
+    "name": "Agua cielo",
+    "priceCents": 50,
+    "category": "Bebidas"
+  },
+  {
+    "id": "almuerzo-del-dia",
+    "name": "Almuerzo del día",
+    "priceCents": 250,
+    "category": "Almuerzos"
+  },
+  {
+    "id": "solo-sopa",
+    "name": "Solo sopa",
+    "priceCents": 125,
+    "category": "Almuerzos"
+  },
+  {
+    "id": "solo-segundo-mas-jugo",
+    "name": "Solo segundo mas jugo",
+    "priceCents": 200,
+    "category": "Almuerzos"
   }
 ]

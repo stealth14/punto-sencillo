@@ -37,7 +37,7 @@ function mutate(request: Request) {
       const order: Order = {
         id: creating ? crypto.randomUUID() : orders[index].id,
         createdAt: creating ? new Date().toISOString() : orders[index].createdAt,
-        items: items.map(({ id, name, quantity, priceCents }) => ({ id, name: name.trim(), quantity, priceCents })),
+        items: items.map(({ id, name, quantity, priceCents, productId, variantId, variantName }) => ({ id, name: name.trim(), quantity, priceCents, productId, variantId, variantName: variantName?.trim() })),
       };
       if (creating) orders.unshift(order);
       else orders[index] = order;

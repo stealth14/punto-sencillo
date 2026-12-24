@@ -2,48 +2,67 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
-import { type Item, type OrderItem, type Order, money, total } from "./models";
+import { useEffect, useState, useRef, useReducer } from "react";
+import { type Item, type ItemVariant, type OrderItem, type Order, money, total, productCategory, orderItemName } from "./models";
 import { Icon } from "./icons";
 import Header from "./header";
+import VariantPicker from "./variant-picker";
+import CategoryTabs from "./category-tabs";
+import ProductTile from "./product-tile";
+import OrderSummary from "./order-summary";
+import CheckoutTotal from "./checkout-total";
+import { checkoutReducer, initialCheckout } from "./checkout-state";
+import { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft, markOrderSaved, takeOrderSavedNotice } from "./order-draft";
+import OrderConfirmPrompt from "./order-confirm-prompt";
 import { requestCollection } from "./client-api";
+import { formatOrderCreationTime, formatOrderCreationDate } from "./order-date";
 
-const draftKey = "order-draft";
-
-export default function Register({ view, id }: { view: "new" | "order" | "history"; id?: string }) {
+export default function Register({ view, id }: { view: "new" | "order" | "history" | "review"; id?: string }) {
   const router = useRouter();
   const history = view === "history";
+  const reviewing = view === "review";
+  const editorHref = id ? "/order?id=" + encodeURIComponent(id) : "/orders";
+  const listView = history;
   const [orders, setOrders] = useState<Order[]>([]);
+  const [now, setNow] = useState(() => Date.now());
   const [products, setProducts] = useState<Item[]>([]);
-  const [items, setItems] = useState<OrderItem[]>([]);
-  const itemsRef = useRef<OrderItem[]>([]);
+  const [checkout, dispatch] = useReducer(checkoutReducer, undefined, initialCheckout);
+  const { step, items, category, confirmationOpen, notice, picker } = checkout;
+  const variantProduct = picker.type === "variant" ? picker.product : null;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const saving = useRef(false);
+  const reviewSession = useRef(false);
 
   useEffect(() => {
     let active = true;
     async function load() {
       try {
-        if (history) {
+        if (listView) {
           const list = await requestCollection<Order>("orders");
           if (active) setOrders(list);
+        } else if (reviewing) {
+          const draft = readReviewDraft(id);
+          reviewSession.current = !!draft;
+          dispatch({ type: "load", items: draft?.items ?? [], editing: false, active: !!draft, category: draft?.category });
         } else {
           const [catalog, list] = await Promise.all([
             requestCollection<Item>("items"), id ? requestCollection<Order>("orders") : Promise.resolve([]),
           ]);
           if (!active) return;
           setProducts(catalog);
-          let current: OrderItem[];
+          let current: OrderItem[] = [];
           if (id) {
             const order = list.find(entry => entry.id === id);
             if (!order) throw new Error();
             current = order.items;
-          } else {
-            current = JSON.parse(sessionStorage.getItem(draftKey) || "[]");
           }
-          itemsRef.current = current;
-          setItems(current);
+          // Consume the handoff when returning from review; don't keep a resumable pending order.
+          const draft = takeReviewDraft(id);
+          reviewSession.current = false;
+          dispatch({ type: "load", items: draft?.items ?? current, editing: !!id, active: !!draft, category: draft?.category,
+            notice: !id && takeOrderSavedNotice() ? "Orden guardada correctamente." : "" });
         }
         if (active) setLoading(false);
       } catch {
@@ -52,106 +71,140 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     }
     void load();
     return () => { active = false; };
-  }, [history, id, view]);
+  }, [listView, id, reviewing, view]);
 
-  function update(change: (current: OrderItem[]) => OrderItem[]) {
-    const next = change(itemsRef.current);
-    itemsRef.current = next;
-    if (!id) sessionStorage.setItem(draftKey, JSON.stringify(next));
-    setItems(next);
+  useEffect(() => {
+    if (!history) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 15000);
+    return () => window.clearInterval(interval);
+  }, [history]);
+
+  useEffect(() => {
+    if (reviewing && !loading && step === 2 && reviewSession.current) writeReviewDraft(id, { items, category });
+  }, [items, category, step, reviewing, loading, id]);
+
+  function openReview() {
+    if (saving.current || busy || step !== 2 || !items.length || variantProduct) return;
+    reviewSession.current = true;
+    writeReviewDraft(id, { items, category });
+    router.push("/orders/review" + (id ? "?id=" + encodeURIComponent(id) : ""));
+  }
+
+  function backToEditor() {
+    if (saving.current || confirmationOpen) return;
+    if (reviewSession.current) writeReviewDraft(id, { items, category });
+    router.replace(editorHref);
+  }
+
+  function chooseProduct(product: Item) {
+    if (busy || confirmationOpen || saving.current) return;
+    if (step === 1) beginOrder();
+    if (product.variants?.length) dispatch({ type: "selectVariant", product });
+    else add(product);
+  }
+
+  function add(product: Item, variant?: ItemVariant) {
+    dispatch({ type: "add", product, variant, lineId: crypto.randomUUID() });
     setError("");
   }
 
-  function add(product: Item) {
-    update(current => {
-      const existing = current.find(item => item.id === product.id);
-      if (existing) return current.map(item => item.id === product.id ? {...item, quantity: Math.min(9999, item.quantity + 1)} : item);
-      return current.length < 1000 ? [...current, {...product, quantity: 1}] : current;
-    });
+  function adjust(itemId: string, delta: number) {
+    dispatch({ type: "adjust", id: itemId, delta });
+    setError("");
   }
 
-  function adjust(itemId: string, delta: number) {
-    update(current => current.map(item => item.id === itemId ? {...item, quantity: Math.min(9999, item.quantity + delta)} : item)
-      .filter(item => item.quantity > 0));
+  function beginOrder() {
+    reviewSession.current = false;
+    clearReviewDraft(id);
+    dispatch({ type: "begin" });
+    setError("");
+  }
+
+  function cancelOrder() {
+    if (saving.current || step !== 2 || confirmationOpen) return;
+    if (!window.confirm(id ? "¿Cancelar la edición de esta orden?" : "¿Cancelar la orden actual? Se descartarán los productos seleccionados.")) return;
+    reviewSession.current = false;
+    clearReviewDraft(id);
+    dispatch({ type: "cancelOrder" });
+    setError("");
+    if (id) router.push("/history");
+  }
+
+  function requestConfirmation() {
+    if (saving.current || !items.length || step !== 2) return;
+    setError("");
+    dispatch({ type: "requestConfirmation" });
+  }
+
+  function cancelConfirmation() {
+    if (saving.current) return;
+    dispatch({ type: "cancelConfirmation" });
+    setError("");
   }
 
   async function persist(remove?: Order) {
+    if (saving.current || (!remove && (step !== 2 || !confirmationOpen || !items.length))) return;
     if (remove && !window.confirm("¿Eliminar esta orden y todos sus productos?")) return;
+    saving.current = true;
     setBusy(true); setError("");
     try {
       if (remove) {
         setOrders(await requestCollection<Order>("orders", "DELETE", { id: remove.id }));
       } else {
-        await requestCollection<Order>("orders", id ? "PUT" : "POST", { id, items: itemsRef.current });
-        if (!id) sessionStorage.removeItem(draftKey);
-        router.push("/history");
-        return;
+        const list = await requestCollection<Order>("orders", id ? "PUT" : "POST", { id, items });
+        const saved = id ? list.find(order => order.id === id) : list[0];
+        if (!saved) throw new Error("Saved order not returned");
+        reviewSession.current = false;
+        clearReviewDraft(id);
+        dispatch({ type: "confirmed" });
+        if (!id) markOrderSaved();
+        router.replace(id ? "/history" : "/orders");
+        window.scrollTo({ top: 0 });
       }
     } catch {
       setError("No se pudo guardar el cambio. Vuelve a intentarlo.");
+    } finally {
+      saving.current = false;
+      setBusy(false);
     }
-    setBusy(false);
   }
 
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const categories = [...new Set(products.map(productCategory))].sort((a, b) => Number(b === "Almuerzos") - Number(a === "Almuerzos"));
+  const activeCategory = categories.includes(category) ? category : categories[0];
   return <>
-    <Header active={history ? "history" : "order"}/>
-    <main>
-      <div className="heading"><h1>{history ? "Historial de órdenes" : id ? "Editar orden" : "Nueva orden"}</h1></div>
-      {error && <p role="alert">{error}</p>}
-      {loading ? !error && <p>Cargando…</p> : history ?
+    <Header active={history ? "history" : "order"} backAction={reviewing ? { disabled: loading || busy || confirmationOpen, onClick: backToEditor } : undefined} orderAction={history || reviewing ? undefined : { active: step === 2, disabled: loading || busy || confirmationOpen, onClick: step === 2 ? cancelOrder : () => beginOrder() }}/>
+    <main className={reviewing ? "order-review-main" : !listView ? "checkout-workspace-main" : undefined}>
+      {!reviewing && (listView || id) && <div className="heading"><h1>{history ? "Historial de órdenes" : "Editar orden"}</h1></div>}
+      {error && !confirmationOpen && <p role="alert">{error}</p>}
+      {notice && <p className="order-save-notice" role="status"><Icon name="check"/>{notice}</p>}
+      {loading ? !error && <p>Cargando…</p> : listView ?
         <section className="card">
-          {!orders.length && <div className="empty"><h3>Aún no hay órdenes</h3><Link href="/">Crear una orden</Link></div>}
+          {!orders.length && <div className="empty"><h3>Aún no hay órdenes</h3></div>}
           {orders.map(order => <div className="line" key={order.id}>
-            <div className="details"><strong>{order.items.map(item => item.quantity + " × " + item.name).join(", ")}</strong>
-              <small>{new Date(order.createdAt).toLocaleString("es-EC")}</small></div>
+            <div className="details"><strong>{order.items.map(item => item.quantity + " × " + orderItemName(item)).join(", ")}</strong>
+              <small><time dateTime={order.createdAt} title={formatOrderCreationDate(order.createdAt)}>{formatOrderCreationTime(order.createdAt, now)}</time></small></div>
             <strong>{money(total(order.items))}</strong>
             <Link aria-label="Editar orden" href={"/order?id=" + order.id}><Icon name="edit"/></Link>
             <button aria-label="Eliminar orden" disabled={busy} onClick={() => persist(order)}><Icon name="trash"/></button>
           </div>)}
-        </section> :
-        <div className="checkout-columns">
-          <section className="product-section">
-            <h2>Seleccionar productos</h2>
-            {products.length ? <div className="product-grid">
-              {products.map((product, index) => {
-                const selected = items.find(item => item.id === product.id);
-                return <button key={product.id} type="button"
-                  className={"product-tile tone-" + (index % 4) + (selected ? " selected" : "")}
-                  aria-label={"Agregar " + product.name + ", " + money(selected?.priceCents ?? product.priceCents)}
-                  disabled={busy || selected?.quantity === 9999 || (!selected && items.length >= 1000)}
-                  onClick={() => add(product)}>
-                  <div className="tile-top"><Icon name="box"/><span className="tile-count">{selected ? selected.quantity : <Icon name="plus"/>}</span></div>
-                  <div className="tile-info"><strong>{selected?.name ?? product.name}</strong><span>{money(selected?.priceCents ?? product.priceCents)}</span></div>
-                </button>;
-              })}
-            </div> : <div className="card empty"><p>Aún no hay productos.</p><Link href="/items">Crear productos</Link></div>}
+        </section> : reviewing ?
+        <OrderSummary items={items} lastAddedItemId={checkout.lastAddedItemId} busy={busy} editable={step === 2} editing={!!id} adjust={adjust}
+          remove={itemId => dispatch({ type: "remove", id: itemId })} confirm={requestConfirmation}/> :
+        <div className="checkout-workspace">
+          <section className="checkout-product-panel" aria-label="Zona de productos">
+            <section className="product-section cycle-picker" aria-label="Seleccionar producto">
+            {products.length ? <CategoryTabs categories={categories} activeCategory={activeCategory} select={group => dispatch({ type: "category", category: group })}>
+              {group => <div className="product-grid">
+              {products.filter(product => productCategory(product) === group).map(product => <ProductTile key={product.id} product={product} items={items} busy={busy || confirmationOpen}
+                choose={() => chooseProduct(product)}/>)}
+            </div>}
+            </CategoryTabs> : <div className="card empty"><p>Aún no hay productos.</p><Link href="/items">Crear productos</Link></div>}
           </section>
-          <section className="card summary checkout-summary">
-            <h2><span><Icon name="receipt"/></span>Resumen de orden<b>{count}</b></h2>
-            {!items.length ? <div className="empty checkout-empty"><Icon name="bag"/><h3>Tu orden está vacía</h3><p>Toca un producto para comenzar.</p></div> :
-              items.map(item => <div className="row" key={item.id}>
-                <div className="line">
-                  <strong className="details">{item.name}</strong>
-                  <button aria-label={"Quitar " + item.name} disabled={busy} onClick={() => update(current => current.filter(row => row.id !== item.id))}><Icon name="trash"/></button>
-                </div>
-                <div className="line">
-                  <div className="tap-counter">
-                    <button type="button" aria-label={"Restar " + item.name} disabled={busy} onClick={() => adjust(item.id,-1)}><Icon name="minus"/></button>
-                    <strong aria-label={"Cantidad de " + item.name}>{item.quantity}</strong>
-                    <button type="button" aria-label={"Sumar " + item.name} disabled={busy || item.quantity >= 9999} onClick={() => adjust(item.id,1)}><Icon name="plus"/></button>
-                  </div>
-                  <small className="details">× {money(item.priceCents)}</small>
-                  <strong>{money(item.quantity * item.priceCents)}</strong>
-                </div>
-              </div>)}
-            <div className="total" aria-live="polite">Total<strong>{money(total(items))}</strong></div>
-            <button className="primary" disabled={busy || !items.length} onClick={() => persist()}><Icon name="check"/>{busy ? "Guardando…" : id ? "Guardar cambios" : "Guardar orden"}</button>
-            {!!items.length && !id && <button className="cancel" disabled={busy} onClick={() => {
-              if (window.confirm("¿Vaciar la orden actual?")) update(() => []);
-            }}>Vaciar orden</button>}
           </section>
+          <CheckoutTotal items={items} disabled={busy || step !== 2} review={openReview}/>
         </div>}
     </main>
+    {variantProduct && <VariantPicker product={variantProduct} items={items} busy={busy || confirmationOpen} close={() => dispatch({ type: "backFromVariant" })} choose={variant => add(variantProduct, variant)}/>}
+    {confirmationOpen && <OrderConfirmPrompt items={items} busy={busy} editing={!!id} error={error} cancel={cancelConfirmation} confirm={() => persist()}/>}
   </>;
 }

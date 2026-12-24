@@ -1,0 +1,62 @@
+DESAYUNOS
+
+continental 2.50
+completo  3.50
+combo bolón relleno de queso 2.75
+combo bolón relleno de chicharrón 2.75
+
+tigrillo 3.75
+
+SECOS
+
+seco de pollo 2.50
+seco de carne 2.50
+guatita 2.50
+
+EXTRAS
+
+quimbolo 1.25
+humita 1.25
+tamal 1.50
+empanada de viento 0.50
+huevo frito 0.30
+
+empanada de verde relleno de queso  1.00
+empanada de verde relleno de pollo  1.00
+empanada de verde relleno de carne  1.00
+
+porción jugo de carne 0.75
+sanduche 1.25
+bolón de queso  1.25
+bolón de chicharrón 1.25
+tarrina 0.25
+
+BEBIDAS
+
+jugo de frutilla 1.00
+jugo de guanabana 1.00
+jugo de mora 1.00
+jugo de tomate de árbol 1.00
+
+batido de frutilla 1.75
+batido de guanabana 1.75
+batido de mora 1.75
+batido de tomate de árbol 1.75
+
+morocho 1.00
+colada morada 1.00
+cafe 0.50
+leche con chocolate 1.00
+agua aromática 0.50
+gaseosa 0.50
+fuze tea 0.75
+Güitig 0.75
+agua cielo 0.50
+
+ALMUERZOS
+
+almuerzo del día 2.50
+
+sopa de almuerzo 1.25
+segundo de almuerzo con jugo 2.00
+

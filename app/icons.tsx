@@ -1,4 +1,8 @@
 const paths = {
+  arrowLeft: "M19 12H5m0 0 7-7m-7 7 7 7",
+  arrowRight: "M5 12h14m0 0-7-7m7 7-7 7",
+  menu: "M4 6h16M4 12h16M4 18h16",
+  close: "M6 6l12 12M18 6 6 18",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   history: "M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v5l3 2",

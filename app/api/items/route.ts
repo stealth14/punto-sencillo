@@ -31,8 +31,15 @@ function mutate(request: Request) {
         id: creating ? crypto.randomUUID() : items[index].id,
         name: typeof data.name === "string" ? data.name.trim() : "",
         priceCents: data.priceCents,
+        variantLabel: data.variantLabel ?? (creating ? undefined : items[index].variantLabel),
+        variants: data.variants ?? (creating ? undefined : items[index].variants),
+        category: typeof data.category === "string" ? data.category.trim() || "Otros" : data.category === undefined ? (creating ? "Otros" : items[index].category) : data.category,
       };
       if (!validProduct(item)) return new Response(null, { status: 400 });
+      if (item.variants?.length) {
+        item.variants = item.variants.map(({ id, name, priceCents }) => ({ id, name: name.trim(), priceCents }));
+        item.priceCents = Math.min(...item.variants.map(variant => variant.priceCents));
+      }
       if (creating) items.push(item);
       else items[index] = item;
     }
