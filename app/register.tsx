@@ -14,6 +14,7 @@ import CheckoutTotal from "./checkout-total";
 import { checkoutReducer, initialCheckout } from "./checkout-state";
 import { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft, markOrderSaved, takeOrderSavedNotice } from "./order-draft";
 import OrderConfirmPrompt from "./order-confirm-prompt";
+import ActionConfirmPrompt from "./action-confirm-prompt";
 import { requestCollection } from "./client-api";
 import { formatOrderCreationTime, formatOrderCreationDate } from "./order-date";
 
@@ -32,6 +33,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [actionPrompt, setActionPrompt] = useState<{ type: "cancel" } | { type: "delete"; order: Order } | null>(null);
   const saving = useRef(false);
   const reviewSession = useRef(false);
 
@@ -122,7 +124,19 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
 
   function cancelOrder() {
     if (saving.current || step !== 2 || confirmationOpen) return;
-    if (!window.confirm(id ? "¿Cancelar la edición de esta orden?" : "¿Cancelar la orden actual? Se descartarán los productos seleccionados.")) return;
+    setError("");
+    setActionPrompt({ type: "cancel" });
+  }
+
+  function closeActionPrompt() {
+    if (saving.current) return;
+    setActionPrompt(null);
+    setError("");
+  }
+
+  function discardOrder() {
+    if (actionPrompt?.type !== "cancel" || saving.current || step !== 2 || confirmationOpen) return;
+    setActionPrompt(null);
     reviewSession.current = false;
     clearReviewDraft(id);
     dispatch({ type: "cancelOrder" });
@@ -144,12 +158,13 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
 
   async function persist(remove?: Order) {
     if (saving.current || (!remove && (step !== 2 || !confirmationOpen || !items.length))) return;
-    if (remove && !window.confirm("¿Eliminar esta orden y todos sus productos?")) return;
+    if (remove && (actionPrompt?.type !== "delete" || actionPrompt.order.id !== remove.id)) return;
     saving.current = true;
     setBusy(true); setError("");
     try {
       if (remove) {
         setOrders(await requestCollection<Order>("orders", "DELETE", { id: remove.id }));
+        setActionPrompt(null);
       } else {
         const list = await requestCollection<Order>("orders", id ? "PUT" : "POST", { id, items });
         const saved = id ? list.find(order => order.id === id) : list[0];
@@ -175,7 +190,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     <Header active={history ? "history" : "order"} backAction={reviewing ? { disabled: loading || busy || confirmationOpen, onClick: backToEditor } : undefined} orderAction={history || reviewing ? undefined : { active: step === 2, disabled: loading || busy || confirmationOpen, onClick: step === 2 ? cancelOrder : () => beginOrder() }}/>
     <main className={reviewing ? "order-review-main" : !listView ? "checkout-workspace-main" : undefined}>
       {!reviewing && (listView || id) && <div className="heading"><h1>{history ? "Historial de órdenes" : "Editar orden"}</h1></div>}
-      {error && !confirmationOpen && <p role="alert">{error}</p>}
+      {error && !confirmationOpen && !actionPrompt && <p role="alert">{error}</p>}
       {notice && <p className="order-save-notice" role="status"><Icon name="check"/>{notice}</p>}
       {loading ? !error && <p>Cargando…</p> : listView ?
         <section className="card">
@@ -185,7 +200,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
               <small><time dateTime={order.createdAt} title={formatOrderCreationDate(order.createdAt)}>{formatOrderCreationTime(order.createdAt, now)}</time></small></div>
             <strong>{money(total(order.items))}</strong>
             <Link aria-label="Editar orden" href={"/order?id=" + order.id}><Icon name="edit"/></Link>
-            <button aria-label="Eliminar orden" disabled={busy} onClick={() => persist(order)}><Icon name="trash"/></button>
+            <button aria-label="Eliminar orden" disabled={busy} onClick={() => { setError(""); setActionPrompt({ type: "delete", order }); }}><Icon name="trash"/></button>
           </div>)}
         </section> : reviewing ?
         <OrderSummary items={items} lastAddedItemId={checkout.lastAddedItemId} busy={busy} editable={step === 2} editing={!!id} adjust={adjust}
@@ -205,6 +220,13 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
         </div>}
     </main>
     {variantProduct && <VariantPicker product={variantProduct} items={items} busy={busy || confirmationOpen} close={() => dispatch({ type: "backFromVariant" })} choose={variant => add(variantProduct, variant)}/>}
+    {actionPrompt && <ActionConfirmPrompt
+      title={actionPrompt.type === "cancel" ? (id ? "¿Cancelar edición?" : "¿Cancelar orden?") : "¿Eliminar orden?"}
+      description={actionPrompt.type === "cancel" ? (id ? "Se perderán los cambios sin guardar." : "Se descartarán los productos de la orden actual.") : "Se eliminará esta orden y todos sus productos."}
+      cancelLabel={actionPrompt.type === "cancel" ? "Mantener orden" : "Volver"}
+      confirmLabel={actionPrompt.type === "cancel" ? "Sí, cancelar" : "Eliminar"}
+      busyLabel="Eliminando..." busy={busy} error={error} cancel={closeActionPrompt}
+      confirm={() => actionPrompt.type === "cancel" ? discardOrder() : void persist(actionPrompt.order)}/>}
     {confirmationOpen && <OrderConfirmPrompt items={items} busy={busy} editing={!!id} error={error} cancel={cancelConfirmation} confirm={() => persist()}/>}
   </>;
 }

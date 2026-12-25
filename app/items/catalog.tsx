@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Header from "../header";
+import ActionConfirmPrompt from "../action-confirm-prompt";
 import { Icon } from "../icons";
 import { type Item, validProduct, productCategory, productPrice, money } from "../models";
 import { requestCollection } from "../client-api";
@@ -14,6 +15,7 @@ export default function Catalog() {
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [pendingRemoval, setPendingRemoval] = useState<Item | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState("");
   const [name, setName] = useState("");
@@ -54,11 +56,12 @@ export default function Catalog() {
   }
 
   async function remove(item: Item) {
-    if (!window.confirm("¿Eliminar " + item.name + " del catálogo?")) return;
+    if (busy || pendingRemoval?.id !== item.id) return;
     setBusy(true); setError("");
     try {
       setItems(await requestCollection<Item>("items", "DELETE", { id: item.id }));
       if (editing === item.id) reset();
+      setPendingRemoval(null);
     } catch { setError("No se pudo eliminar el producto."); }
     finally { setBusy(false); }
   }
@@ -67,7 +70,7 @@ export default function Catalog() {
     <Header active="items"/>
     <main>
       <div className="heading"><h1>Productos</h1></div>
-      {error && <p role="alert">{error}</p>}
+      {error && !pendingRemoval && <p role="alert">{error}</p>}
       <div className="catalog-columns">
         <section className="card">
           <h2><span><Icon name={editing ? "edit" : "plus"}/></span>{editing ? "Editar producto" : "Nuevo producto"}</h2>
@@ -111,10 +114,15 @@ export default function Catalog() {
                 setEditing(item.id); setName(item.name); setCategory(productCategory(item)); setPrice((item.priceCents / 100).toFixed(2)); setVariantLabel(item.variantLabel || "Opción"); setVariants((item.variants || []).map(variant => ({ id: variant.id, name: variant.name, price: (variant.priceCents / 100).toFixed(2) }))); setError("");
                 document.getElementById("product-name")?.focus();
               }}><Icon name="edit"/></button>
-              <button aria-label={"Eliminar " + item.name} disabled={busy} onClick={() => remove(item)}><Icon name="trash"/></button>
+              <button aria-label={"Eliminar " + item.name} disabled={busy} onClick={() => { setError(""); setPendingRemoval(item); }}><Icon name="trash"/></button>
             </div>)}
         </section>
       </div>
     </main>
+    {pendingRemoval && <ActionConfirmPrompt title="¿Eliminar producto?"
+      description={"Se eliminará " + pendingRemoval.name + " del catálogo."}
+      confirmLabel="Eliminar" busyLabel="Eliminando..." busy={busy} error={error}
+      cancel={() => { if (!busy) { setPendingRemoval(null); setError(""); } }}
+      confirm={() => void remove(pendingRemoval)}/>}
   </>;
 }

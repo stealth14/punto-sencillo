@@ -284,3 +284,24 @@ test("chocolate has one milk variant at the original price", () => {
   assert.equal(total(state.items),100);
   assert.equal(state.items[0].variantName,"Leche");
 });
+
+test("destructive actions use an accessible in-app confirmation dialog with separate choices", () => {
+  const ActionConfirmPrompt = require("../app/action-confirm-prompt.tsx").default;
+  const props = {
+    title: "Cancelar orden", description: "Se descartarán los productos seleccionados.",
+    confirmLabel: "Sí, cancelar", cancelLabel: "Mantener orden", confirm(){}, cancel(){},
+  };
+  const markup = renderToStaticMarkup(React.createElement(ActionConfirmPrompt, props));
+  assert.match(markup, /<dialog[^>]+role="alertdialog"/);
+  assert.ok(markup.includes("Mantener orden") && markup.includes("Sí, cancelar"));
+  assert.match(markup, /class="primary destructive-confirm-action"/);
+  assert.equal((markup.match(/<button\b/g) || []).length, 2);
+  const busy = renderToStaticMarkup(React.createElement(ActionConfirmPrompt, {...props,busy:true,error:"No se pudo guardar."}));
+  assert.equal((busy.match(/disabled=""/g) || []).length, 2);
+  assert.match(busy, /role="alert"/);
+  for (const source of ["../app/register.tsx", "../app/items/catalog.tsx"]) {
+    const code = fs.readFileSync(require.resolve(source), "utf8");
+    assert.ok(!/window\.(confirm|alert|prompt)\s*\(/.test(code));
+    assert.ok(code.includes("<ActionConfirmPrompt"));
+  }
+});

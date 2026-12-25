@@ -547,3 +547,8 @@ input::placeholder,textarea::placeholder { text-transform:uppercase }
 input,textarea { letter-spacing:normal }
 input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spacing) }
 .category-tab,.checkout-product-count { letter-spacing:var(--letter-spacing) }
+/* Shared destructive-action confirmation dialog. */
+.primary.destructive-confirm-action { background:#c83b49; color:white; box-shadow:0 3px 7px #c83b4922 }
+.primary.destructive-confirm-action:hover:not(:disabled) { background:#ac2938; color:white }
+.action-confirm-dialog .order-confirm-actions>button { height:auto; min-height:48px; padding:10px 8px; overflow-wrap:anywhere }
+.action-confirm-dialog .order-confirm-content h2 { overflow-wrap:anywhere }
