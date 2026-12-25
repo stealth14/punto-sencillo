@@ -47,3 +47,9 @@ The Next.js App Router keeps navigation client-side. The web app manifest, brand
 The app opens at /orders. No install banner or extra checkout controls are required. Use a production build to test service worker registration (npm run build followed by npm start). HTTPS is required except on localhost.
 
 This is an online-first POS: the service worker displays a connection error for offline launches and never caches API data or queues sales. Persistent production storage and cashier authentication are separate requirements; installation alone does not make local JSON writes work on Vercel.
+
+## Typography
+
+Change the global `--font-scale` parameter at the top of `app/globals.css`. The baseline is `1` (100%); the current value is `1.08` (108%); for example, `1.1` increases all app typography by 10%. Font sizes use rem units and adapt with the global scale. App labels are uppercase through CSS, without modifying product names or entered values in storage.
+
+Use "--letter-spacing" for general uppercase text, "--label-letter-spacing" for action labels, and "--text-line-height" for default line height. Numeric totals and prices retain normal spacing.
