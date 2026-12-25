@@ -8,3 +8,5 @@ order paid / not paid button
 order table selector
 history page items should be more visible and manageables
 display success order on the order confirmation modal
+
+special one => make the app icon on the navbar to force refresh the pwa code (be careful of not delete the local orders data of the app on that refresh)
