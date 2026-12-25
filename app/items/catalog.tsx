@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Header from "../header";
+import AppShell from "../app-shell";
 import ActionConfirmPrompt from "../action-confirm-prompt";
 import { Icon } from "../icons";
 import { type Item, validProduct, productCategory, productPrice, money } from "../models";
@@ -67,7 +68,7 @@ export default function Catalog() {
   }
 
   return <>
-    <Header active="items"/>
+    <AppShell header={<Header active="items"/>}>
     <main>
       <div className="heading"><h1>Productos</h1></div>
       {error && !pendingRemoval && <p role="alert">{error}</p>}
@@ -119,6 +120,7 @@ export default function Catalog() {
         </section>
       </div>
     </main>
+    </AppShell>
     {pendingRemoval && <ActionConfirmPrompt title="¿Eliminar producto?"
       description={"Se eliminará " + pendingRemoval.name + " del catálogo."}
       confirmLabel="Eliminar" busyLabel="Eliminando..." busy={busy} error={error}

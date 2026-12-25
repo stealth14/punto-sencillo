@@ -118,8 +118,10 @@ test("history header offers both workflow tabs and confirmation uses the green a
   const Header = require("../app/header.tsx").default;
   const markup = renderToStaticMarkup(React.createElement(Header, {active:"history"}));
   assert.ok(!markup.includes("Nueva orden"));
+  assert.match(markup, /class="workflow-tab" aria-current="page" href="\/history">Órdenes<\/a>/);
   assert.match(markup, /href="\/orders">Productos<\/a>/);
   assert.match(markup, /href="\/orders\/review">Resumen<\/a>/);
+  assert.ok(markup.indexOf("Órdenes</a>") < markup.indexOf("Productos</a>"));
   assert.ok(!markup.includes("Cancelar orden"));
   const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "simpleProduct-1");
   assert.ok(summary(state).includes("confirm-order-action"));
@@ -342,8 +344,9 @@ test("confirmation displays the server-assigned order number and waits for it be
   assert.ok(!promptSource.includes("event.target === event.currentTarget"));
   assert.ok(!markup.includes("Confirmar orden?"));
   assert.equal((markup.match(/class="order-table-button"/g) || []).length, 4);
-  assert.match(markup, /aria-label="Mesa 2" aria-pressed="true">2<\/button>/);
-  assert.match(markup, /aria-label="Mesa 4" aria-pressed="false">4<\/button>/);
+  assert.ok(!markup.includes("Seleccionar mesa"));
+  assert.match(markup, /aria-label="Mesa 2" aria-pressed="true"><span class="order-table-label">Mesa<\/span><strong>2<\/strong><\/button>/);
+  assert.match(markup, /aria-label="Mesa 4" aria-pressed="false"><span class="order-table-label">Mesa<\/span><strong>4<\/strong><\/button>/);
   const unselected = renderToStaticMarkup(React.createElement(Prompt, { ...props, tableNumber: undefined, orderNumber: 42, numberLoading: false }));
   assert.match(unselected, /class="primary confirm-order-action" disabled=""/);
   const pending = renderToStaticMarkup(React.createElement(Prompt, { ...props, orderNumber: null, numberLoading: true }));
@@ -359,12 +362,22 @@ test("saved order remains in the confirmation dialog with only an OK action", ()
     items: [], orderNumber: null, numberLoading: false, busy: false, error: "", savedOrder,
     selectTable() {}, acknowledge() {}, cancel() {}, confirm() {},
   }));
-  assert.match(markup, /<strong aria-busy="false">42<\/strong>/);
-  assert.match(markup, /\$2\.00/);
-  assert.match(markup, /Orden guardada/);
-  assert.match(markup, /Mesa 3/);
+  assert.ok(!markup.includes("order-confirm-number"));
+  assert.ok(!markup.includes("order-confirm-total"));
+  assert.match(markup, /id="order-confirm-title">Orden guardada/);
+  assert.ok(!markup.includes("Mesa 3"));
   assert.match(markup, />OK<\/button>/);
   assert.equal((markup.match(/<button\b/g) || []).length, 1);
   assert.ok(!markup.includes("Seleccionar mesa"));
   assert.equal(reduce(initialCheckout(), { type:"confirmed" }).notice, "");
+});
+test("all application pages place the shared header outside a dedicated scroll region", () => {
+  const AppShell = require("../app/app-shell.tsx").default;
+  const markup = renderToStaticMarkup(React.createElement(AppShell, {
+    header: React.createElement("header", null, "Nav"),
+  }, React.createElement("main", null, "Page")));
+  assert.match(markup, /class="app-shell"><header>Nav<\/header><div class="app-page-scroll"[^>]*><main>Page<\/main>/);
+  for (const file of ["../app/register.tsx","../app/items/catalog.tsx"]) {
+    assert.match(fs.readFileSync(require.resolve(file), "utf8"), /<AppShell[^>]*header=\{<Header/);
+  }
 });

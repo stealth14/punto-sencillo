@@ -554,8 +554,8 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .action-confirm-dialog .order-confirm-content h2 { overflow-wrap:anywhere }
 /* Products and summary are the two cashier workflow destinations. */
 .main-header .workflow-navigation-bar { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px }
-.workflow-left { display:flex; gap:6px; align-items:center; min-width:0; justify-self:start }
-.workflow-cancel { width:42px; height:42px; flex-shrink:0; padding:0 }
+.main-header .workflow-navigation-bar .header-brand { justify-self:center }
+.workflow-tabs.workflow-history-tab { justify-self:start }
 .workflow-tabs { display:flex; align-items:center; justify-self:end; min-width:0; background:#f1f4f9; border:1px solid var(--border); padding:3px; gap:3px; border-radius:11px }
 .workflow-tab { border-radius:8px; min-height:40px; padding:6px 13px; color:var(--muted); font-size:.875rem; font-weight:650; white-space:nowrap; touch-action:manipulation }
 .workflow-tab[aria-current=page] { background:white; color:var(--blue); box-shadow:0 1px 4px #16213819 }
@@ -565,17 +565,13 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .history-order-number { display:block; color:var(--blue); font-size:.8125rem; margin-bottom:4px; font-weight:700 }
 @media(max-width:840px) {
   .main-header .workflow-navigation-bar { grid-template-columns:auto minmax(0,1fr) auto; padding:0 8px; gap:6px }
-  .workflow-navigation-bar .header-wordmark,.workflow-left .header-nav-link span { display:none }
-  .workflow-left .header-nav-link { display:inline-flex; width:40px; min-width:40px; height:40px; min-height:40px; padding:0 }
-  .workflow-left .header-nav-link svg { width:21px; height:21px }
+  .workflow-navigation-bar .header-wordmark { display:none }
   .workflow-navigation-bar .header-brand .mark { width:28px; height:28px }
   .workflow-tabs { gap:2px; padding:2px }
   .workflow-tab { font-size:.75rem; min-height:40px; padding:6px 8px }
 }
 @media(max-width:350px) {
   .main-header .workflow-navigation-bar { gap:4px; padding:0 5px }
-  .workflow-left { gap:3px }
-  .workflow-left .header-nav-link { width:36px; min-width:36px }
   .workflow-tab { padding-inline:6px; font-size:.70rem }
 }
 /* Cashier table picker: four large, single-selection touch targets. */
@@ -740,4 +736,36 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .checkout-confirm-dialog .order-success-actions > button {
   font-size:clamp(1.8rem,6vmin,3rem);
   font-weight:750;
+}
+
+/* A shared app shell keeps navigation outside every page's scroll area. */
+html { height:100%; overflow:hidden }
+body { height:100dvh; min-height:0; overflow:hidden }
+.app-shell {
+  height:100%;
+  min-height:0;
+  min-width:0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  overflow:hidden;
+}
+.app-shell > .main-header { min-width:0; }
+.app-page-scroll {
+  min-width:0;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  scrollbar-width:thin;
+}
+.app-page-scroll:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+/* Checkout still uses its internal product/summary lists. On short displays the
+   outer page can scroll as needed, without scrolling the navigation. */
+.app-page-scroll > .checkout-workspace-main,
+.app-page-scroll > .order-review-main { height:100%; }
+.checkout-confirm-dialog .order-table-button { flex-direction:row; gap:.3em; font-size:clamp(1.65rem,6.4vmin,3.6rem); font-weight:750; white-space:nowrap }
+.checkout-confirm-dialog .order-table-label { font-size:inherit; font-weight:inherit; letter-spacing:0; line-height:1 }
+.checkout-confirm-dialog .order-table-button > strong { font-size:inherit; font-weight:inherit; line-height:1 }
+@media (orientation:landscape) and (max-height:500px) {
+  .checkout-confirm-dialog .order-table-button { font-size:clamp(1.1rem,5.5vmin,2.3rem) }
 }

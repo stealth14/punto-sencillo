@@ -6,6 +6,7 @@ import { useEffect, useState, useRef, useReducer } from "react";
 import { type Item, type ItemVariant, type OrderItem, type Order, type TableNumber, money, total, productCategory, orderItemName } from "./models";
 import { Icon } from "./icons";
 import Header from "./header";
+import AppShell from "./app-shell";
 import VariantPicker from "./variant-picker";
 import CategoryTabs from "./category-tabs";
 import ProductTile from "./product-tile";
@@ -38,6 +39,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
   const [numberLoading, setNumberLoading] = useState(false);
   const [actionPrompt, setActionPrompt] = useState<{ order: Order } | null>(null);
+  const pageScrollRef = useRef<HTMLDivElement>(null);
   const saving = useRef(false);
   const reviewSession = useRef(false);
   const creationId = useRef<string | undefined>(undefined);
@@ -208,19 +210,19 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
       clearReviewDraft();
       router.replace("/orders/review");
     }
-    window.scrollTo({ top: 0 });
+    pageScrollRef.current?.scrollTo({ top: 0 });
   }
 
   const categories = [...new Set(products.map(productCategory))].sort((a, b) => Number(b === "Almuerzos") - Number(a === "Almuerzos"));
   const activeCategory = categories.includes(category) ? category : categories[0];
   return <>
-    <Header active={history ? "history" : "order"}
+    <AppShell scrollRef={pageScrollRef} header={<Header active={history ? "history" : "order"}
       workflow={history ? undefined : { selected: reviewing ? "summary" : "products", disabled: loading || busy || confirmationOpen || !!savedOrder || !!variantProduct || !!actionPrompt, select: tab => {
         if (tab === "summary" && !reviewing) openReview();
         if (tab === "products" && reviewing) backToEditor();
-      } }}/>
+      } }}/>}>
     <main className={reviewing ? "order-review-main" : !listView ? "checkout-workspace-main" : undefined}>
-      {!reviewing && (listView || id) && <div className="heading"><h1>{history ? "Historial de órdenes" : "Editar orden"}</h1></div>}
+      {!reviewing && !listView && id && <div className="heading"><h1>Editar orden</h1></div>}
       {error && !confirmationOpen && !actionPrompt && <p role="alert">{error}</p>}
       {notice && <p className="order-save-notice" role="status"><Icon name="check"/>{notice}</p>}
       {loading ? !error && <p>Cargando…</p> : listView ?
@@ -250,6 +252,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
           <CheckoutTotal items={items}/>
         </div>}
     </main>
+    </AppShell>
     {variantProduct && <VariantPicker product={variantProduct} items={items} busy={busy || confirmationOpen} close={() => dispatch({ type: "backFromVariant" })} choose={variant => add(variantProduct, variant)}/>}
     {actionPrompt && <ActionConfirmPrompt
       title="¿Eliminar orden?"
