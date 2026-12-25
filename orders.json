@@ -1,6 +1,70 @@
 {
   "orders": [
     {
+      "id": "4089dd0e-0317-4fcb-bc37-ffd87e8c4990",
+      "number": 12,
+      "createdAt": "2026-12-25T22:16:31.723Z",
+      "items": [
+        {
+          "id": "95544c0a-5306-4ec2-a9bb-8b492c03da21",
+          "name": "Fuze tea",
+          "quantity": 1,
+          "priceCents": 75,
+          "productId": "fuze-tea"
+        },
+        {
+          "id": "b176baeb-98a7-4865-b30f-78aa71f3b4eb",
+          "name": "Gaseosa",
+          "quantity": 1,
+          "priceCents": 50,
+          "productId": "gaseosa"
+        },
+        {
+          "id": "28920f1b-0ab5-4afb-b942-3e1029aa1439",
+          "name": "Guatita",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "guatita"
+        },
+        {
+          "id": "e52ec50d-ede8-4d8a-a610-9c1344080792",
+          "name": "Seco de carne",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "seco-de-carne"
+        },
+        {
+          "id": "931b2110-0da5-4742-98e4-c921d2431ab8",
+          "name": "Seco de pollo",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "seco-de-pollo"
+        },
+        {
+          "id": "afb19441-8997-4fd4-993f-19322281165f",
+          "name": "Tigrillo",
+          "quantity": 1,
+          "priceCents": 375,
+          "productId": "tigrillo"
+        },
+        {
+          "id": "b9c8fe5f-b1ae-495a-8f2d-53ce0e14e76e",
+          "name": "Completo",
+          "quantity": 1,
+          "priceCents": 350,
+          "productId": "completo"
+        },
+        {
+          "id": "0c781697-9879-4be2-846a-80ada43d709a",
+          "name": "Humita",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "humita"
+        }
+      ],
+      "tableNumber": 4
+    },
+    {
       "id": "b4e6a360-d2ca-490d-a8c6-1d75846498be",
       "number": 11,
       "createdAt": "2026-12-25T21:54:55.235Z",
@@ -400,5 +464,5 @@
       "tableNumber": 2
     }
   ],
-  "lastOrderNumber": 11
+  "lastOrderNumber": 12
 }
