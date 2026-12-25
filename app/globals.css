@@ -492,14 +492,14 @@ main { width:min(100% - 64px,1150px); margin:clamp(32px,5vh,56px) auto }
 /* Color-coded product category tabs, connected to their corresponding panels. */
 .category-tabs { flex:1; min-height:0; min-width:0; display:flex; flex-direction:column }
 .category-tab-strip { display:flex; flex-wrap:wrap; flex-shrink:0; gap:3px; align-items:stretch; margin-bottom:-1px; position:relative; z-index:1; padding:0 1px; min-width:0 }
-.category-tab { flex:1 1 auto; min-width:min(104px,100%); max-width:100%; min-height:44px; padding:8px 16px; white-space:normal; overflow-wrap:anywhere; font-size:0.875rem; font-weight:550; color:var(--tile-ink); background:var(--tab-bg); border:1px solid var(--tile-border); border-radius:12px 12px 0 0; touch-action:manipulation }
+.category-tab { flex:1 1 auto; min-width:min(104px,100%); max-width:100%; min-height:52px; padding:8px 16px; white-space:normal; overflow-wrap:anywhere; font-size:0.875rem; font-weight:650; color:var(--tile-ink); background:var(--tab-bg); border:1px solid var(--tile-border); border-radius:12px 12px 0 0; touch-action:manipulation }
 .category-tab:hover { color:var(--tile-ink); filter:brightness(.98) }
 .category-tab[aria-selected=true] { border-top-color:var(--tile-ink); box-shadow:inset 0 3px 0 var(--tile-ink) }
 .category-tab:focus-visible { outline:2px solid var(--tile-ink); outline-offset:-4px }
 .checkout-product-panel .category-tab-panel { background:var(--panel-bg); border:1px solid var(--tile-border); border-radius:0; padding:0; margin:0; flex:1; min-height:0 }
 .category-tab-panel[hidden] { display:none }
 @media(max-width:740px) {
-  .category-tab { min-width:0; min-height:44px; padding:7px 12px; font-size:0.8125rem; border-radius:10px 10px 0 0 }
+  .category-tab { min-width:0; padding:7px 12px; font-size:0.8125rem; border-radius:10px 10px 0 0 }
   .checkout-product-panel .category-tab-panel { padding:0 }
 }
 /* On phone widths, three evenly sized tabs per row with a balanced last row. */
@@ -838,3 +838,62 @@ body { height:100dvh; min-height:0; overflow:hidden }
 .history-order-actions svg { width:18px; height:18px; flex-shrink:0 }
 .history-order-actions > .history-edit-action { background:var(--edit-amber); color:var(--edit-ink) }
 .history-order-actions > .history-edit-action:hover { background:var(--edit-amber-hover); color:var(--edit-ink) }
+
+/* Mobile variant selection: fill the usable display like the checkout confirmation. */
+@media (max-width:740px), (orientation:landscape) and (max-height:500px) and (max-width:1000px) {
+  .variant-dialog {
+    inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    width:min(960px,calc(100vw - var(--safe-left) - var(--safe-right) - 12px));
+    max-width:none;
+    height:min(900px,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12px));
+    max-height:none;
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .variant-dialog-content {
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-height:0;
+    padding:clamp(12px,2.5vmin,28px);
+    gap:clamp(8px,1.5vmin,16px);
+  }
+  .variant-dialog-header { flex-shrink:0; margin:0; align-items:flex-start }
+  .variant-dialog-header > div { min-width:0 }
+  .variant-dialog-header h2 { font-size:clamp(1.5rem,5vmin,2.6rem); line-height:1.15 }
+  .variant-dialog-header p { font-size:clamp(1rem,3.5vmin,1.4rem) }
+  .variant-dialog-close { width:48px; height:48px }
+  .variant-dialog .variant-options {
+    flex:1;
+    min-height:0;
+    grid-template-columns:minmax(0,1fr);
+    grid-auto-rows:minmax(min-content,1fr);
+    gap:clamp(8px,1.6vmin,16px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
+  .variant-dialog .variant-option {
+    min-height:104px;
+    padding:clamp(12px,3vmin,24px);
+    gap:clamp(10px,2vmin,20px);
+    border-radius:14px;
+  }
+  .variant-dialog .variant-option > div { flex:1; gap:6px }
+  .variant-dialog .variant-option strong { font-size:clamp(1.25rem,4.8vmin,2rem); line-height:1.15 }
+  .variant-dialog .variant-option span { font-size:clamp(1.125rem,4vmin,1.65rem); font-variant-numeric:tabular-nums }
+  .variant-dialog .variant-option small { font-size:clamp(.875rem,3vmin,1.1rem) }
+  .variant-dialog .variant-option .item-add-button {
+    flex:0 0 clamp(64px,22vmin,108px);
+    width:clamp(64px,22vmin,108px);
+    height:clamp(64px,22vmin,108px);
+    border-radius:14px;
+  }
+  .variant-dialog .variant-option .item-add-button svg { width:clamp(32px,10vmin,52px); height:clamp(32px,10vmin,52px) }
+}
+@media (orientation:landscape) and (max-height:500px) and (max-width:1000px) {
+  .variant-dialog-content { padding:8px; gap:6px }
+  .variant-dialog .variant-options { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(92px,1fr) }
+  .variant-dialog .variant-option { min-height:92px; padding:10px }
+  .variant-dialog .variant-option .item-add-button { flex-basis:64px; width:64px; height:64px }
+}
