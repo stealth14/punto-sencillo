@@ -217,15 +217,36 @@
   },
   {
     "id": "cafe",
-    "name": "Cafe",
+    "name": "Café",
     "priceCents": 50,
-    "category": "Bebidas"
+    "category": "Bebidas",
+    "variantLabel": "Preparación",
+    "variants": [
+      {
+        "id": "agua",
+        "name": "En agua",
+        "priceCents": 50
+      },
+      {
+        "id": "leche",
+        "name": "En leche",
+        "priceCents": 100
+      }
+    ]
   },
   {
     "id": "leche-con-chocolate",
-    "name": "Leche con chocolate",
+    "name": "Chocolate",
     "priceCents": 100,
-    "category": "Bebidas"
+    "category": "Bebidas",
+    "variantLabel": "Preparación",
+    "variants": [
+      {
+        "id": "leche",
+        "name": "Leche",
+        "priceCents": 100
+      }
+    ]
   },
   {
     "id": "agua-aromatica",

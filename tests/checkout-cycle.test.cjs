@@ -19,6 +19,7 @@ const { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft } =
 const { total } = require("../app/models.ts");
 const Summary = require("../app/order-summary.tsx").default;
 const products = require("../items.json");
+const simpleProduct = products.find(product => product.id === "agua-aromatica");
 const coffee = products.find(product => product.id === "cafe");
 const empanada = products.find(product => product.id === "empanada-de-verde");
 
@@ -46,18 +47,18 @@ function summary(state) {
 test("product cycle, quantities, variants, and confirmation reset", () => {
   let state = reduce(initialCheckout(), { type: "begin" });
   assert.ok(summary(state).includes("$00.00"));
-  state = pick(state, coffee, "coffee-1");
+  state = pick(state, simpleProduct, "simpleProduct-1");
   assert.equal(state.picker.type, "products");
   assert.ok(summary(state).includes("$0.50"));
   state = pick(state, empanada, "emp-cheese", empanada.variants[0]);
   const repeatedVariant = reduce(state, { type: "add", product: empanada, variant: empanada.variants[0], lineId: "duplicate" });
   assert.deepEqual(repeatedVariant, state);
   state = pick(state, empanada, "emp-chicken", empanada.variants[1]);
-  state = pick(state, coffee, "coffee-2");
+  state = pick(state, simpleProduct, "simpleProduct-2");
   assert.deepEqual(state.items.map(item => item.quantity), [2, 1, 1]);
   assert.equal(total(state.items), 300);
   assert.ok(summary(state).includes("$3.00"));
-  state = reduce(state, { type: "adjust", id: "coffee-1", delta: -1 });
+  state = reduce(state, { type: "adjust", id: "simpleProduct-1", delta: -1 });
   state = reduce(state, { type: "remove", id: "emp-cheese" });
   assert.equal(total(state.items), 150);
   const before = state.items;
@@ -75,12 +76,12 @@ test("product cycle, quantities, variants, and confirmation reset", () => {
   assert.deepEqual(state.items, []);
   assert.ok(summary(state).includes("Tu orden está vacía"));
   assert.ok(summary(state).includes("$00.00"));
-  state = pick(reduce(state, { type: "begin" }), coffee, "new-coffee");
+  state = pick(reduce(state, { type: "begin" }), simpleProduct, "new-simpleProduct");
   assert.equal(total(state.items), 50);
 });
 
 test("a fresh order starts empty without retaining pending orders", () => {
-  const active = pick(reduce(initialCheckout(), { type: "begin" }), coffee, "coffee-1");
+  const active = pick(reduce(initialCheckout(), { type: "begin" }), simpleProduct, "simpleProduct-1");
   const restored = reduce(initialCheckout(), { type: "load", items: active.items, editing: false });
   assert.deepEqual(restored.items, []);
   assert.equal(restored.step, 1);
@@ -89,7 +90,7 @@ test("a fresh order starts empty without retaining pending orders", () => {
 });
 
 test("unavailable session storage cannot interrupt the in-memory review handoff", () => {
-  const state = pick(reduce(initialCheckout(), { type: "begin" }), coffee, "coffee-1");
+  const state = pick(reduce(initialCheckout(), { type: "begin" }), simpleProduct, "simpleProduct-1");
   const draft = {items:state.items,category:"Bebidas"};
   assert.doesNotThrow(() => writeReviewDraft("memory-only-test",draft));
   assert.deepEqual(takeReviewDraft("memory-only-test"),draft);
@@ -97,14 +98,14 @@ test("unavailable session storage cannot interrupt the in-memory review handoff"
 });
 
 test("existing order editing loads the active lines", () => {
-  const original = pick(reduce(initialCheckout(), { type: "begin" }), coffee, "existing");
+  const original = pick(reduce(initialCheckout(), { type: "begin" }), simpleProduct, "existing");
   const editing = reduce(initialCheckout(), { type: "load", items: original.items, editing: true });
   assert.equal(editing.step, 2);
   assert.equal(total(editing.items), 50);
 });
 
 test("cancelling an active order resets the cycle without saving", () => {
-  let state = pick(reduce(initialCheckout(), { type: "begin" }), coffee, "coffee-1");
+  let state = pick(reduce(initialCheckout(), { type: "begin" }), simpleProduct, "simpleProduct-1");
   state = reduce(state, { type: "selectVariant", product: empanada });
   state = reduce(state, { type: "cancelOrder" });
   assert.equal(state.step, 1);
@@ -121,7 +122,7 @@ test("header switches to cancellation and confirmation uses the green action", (
   assert.ok(initial.indexOf("Punto Sencillo") < initial.indexOf("Nueva orden"));
   const active = renderHeader(true);
   assert.ok(active.includes("cancel-order-action") && active.includes("Cancelar orden"));
-  const state = pick(reduce(initialCheckout(), {type:"begin"}), coffee, "coffee-1");
+  const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "simpleProduct-1");
   assert.ok(summary(state).includes("confirm-order-action"));
 });
 
@@ -140,10 +141,10 @@ test("direct product taps add successive units without reopening the picker", ()
   let state = reduce(initialCheckout(), { type: "begin" });
   assert.equal(state.step, 2);
   assert.equal(state.picker.type, "products");
-  state = reduce(state, { type: "add", product: coffee, lineId: "direct-coffee" });
+  state = reduce(state, { type: "add", product: simpleProduct, lineId: "direct-simpleProduct" });
   assert.equal(total(state.items), 50);
   assert.equal(state.picker.type, "products");
-  state = reduce(state, { type: "add", product: coffee, lineId: "second-coffee" });
+  state = reduce(state, { type: "add", product: simpleProduct, lineId: "second-simpleProduct" });
   assert.equal(total(state.items), 100);
   assert.equal(state.items[0].quantity, 2);
   assert.equal(state.picker.type, "products");
@@ -169,14 +170,19 @@ test("category tabs have distinct colors and show only the selected panel", () =
 test("product cards are passive and contain only one dedicated accessible add button", () => {
   const ProductTile = require("../app/product-tile.tsx").default;
   const tile = (product, items = []) => renderToStaticMarkup(React.createElement(ProductTile, {product, items, busy:false, choose(){}}));
-  const basic = tile(coffee);
+  const basic = tile(simpleProduct);
   assert.ok(basic.startsWith('<div class="product-tile"'));
   assert.equal((basic.match(/<button\b/g) || []).length, 1);
   assert.match(basic, /<button[^>]+class="item-add-button"[^>]+aria-label="Agregar/);
   const variant = tile(empanada);
   assert.match(variant, /aria-label="Elegir/);
-  const selected = pick(reduce(initialCheckout(), {type:"begin"}), coffee, "selected-coffee");
-  assert.match(tile(coffee, selected.items), /aria-label="1 en la orden"/);
+  assert.match(variant, /<span class="tile-price"><\/span>/);
+  assert.match(basic, /<span class="tile-price">\$0\.50<\/span>/);
+  const selected = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "selected-simpleProduct");
+  assert.match(basic, /class="tile-count" data-empty="true" aria-hidden="true"/);
+  assert.match(basic, /class="tile-meta"><span class="tile-count"[^>]*>0<\/span><span class="tile-price">/);
+  assert.match(tile(simpleProduct, selected.items), /class="tile-count" data-empty="false" aria-label="1 en la orden"/);
+  assert.match(tile(simpleProduct, [{...selected.items[0], quantity:1500}]), /aria-label="1500 en la orden"[^>]*>999\+<\/span>/);
 });
 
 test("variant options are displayed in a modal with dedicated add buttons", () => {
@@ -189,7 +195,7 @@ test("variant options are displayed in a modal with dedicated add buttons", () =
 });
 
 test("closing the variant modal preserves products, category and existing order lines", () => {
-  let state = pick(reduce(initialCheckout(), {type:"begin"}), coffee, "coffee-existing");
+  let state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "simpleProduct-existing");
   state = reduce(state, {type:"category",category:"Extras"});
   state = reduce(state, {type:"selectVariant",product:empanada});
   assert.equal(state.picker.type,"variant");
@@ -201,22 +207,22 @@ test("closing the variant modal preserves products, category and existing order 
 
 test("editor displays total, product count and review action; detailed review has confirmation but no empty-order action", () => {
   const CheckoutTotal = require("../app/checkout-total.tsx").default;
-  const state = pick(reduce(initialCheckout(), {type:"begin"}), coffee, "review-coffee");
+  const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "review-simpleProduct");
   const markup = renderToStaticMarkup(React.createElement(CheckoutTotal, {items:state.items,disabled:false,review(){}}));
   assert.match(markup, /Revisar orden/);
   assert.ok(markup.includes("$0.50"));
   assert.match(markup, /1 producto</);
   assert.ok(!markup.includes("Confirmar orden"));
-  assert.ok(!markup.includes(coffee.name));
+  assert.ok(!markup.includes(simpleProduct.name));
   const review = summary(state);
   assert.match(review, /Confirmar orden/);
-  assert.ok(review.includes(coffee.name));
+  assert.ok(review.includes(simpleProduct.name));
   assert.ok(!review.includes("Vaciar orden"));
 });
 
 test("review drafts persist separately for new and existing orders and restore the editor category", () => {
   const store = storage();
-  let state = pick(reduce(initialCheckout(), {type:"begin"}), coffee, "review-coffee");
+  let state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "review-simpleProduct");
   state = reduce(state, {type:"category",category:"Bebidas"});
   writeReviewDraft(undefined, {items:state.items,category:state.category}, store);
   writeReviewDraft("existing-order", {items:[],category:"Extras"}, store);
@@ -239,4 +245,42 @@ test("compact summary counts all units, not just distinct product lines, and res
   assert.match(render(items), /\$3\.50/);
   assert.match(render([]), /0 productos</);
   assert.match(render([]), /\$00\.00/);
+});
+test("coffee offers water and milk variants with the correct independent prices", () => {
+  const ProductTile = require("../app/product-tile.tsx").default;
+  const VariantPicker = require("../app/variant-picker.tsx").default;
+  assert.equal(coffee.name, "Café");
+  assert.equal(coffee.category, "Bebidas");
+  assert.deepEqual(coffee.variants.map(({name, priceCents}) => [name, priceCents]), [["En agua", 50], ["En leche", 100]]);
+  const tile = renderToStaticMarkup(React.createElement(ProductTile, {product:coffee,items:[],busy:false,choose(){}}));
+  assert.match(tile, /2 opciones/);
+  assert.match(tile, /<span class="tile-price"><\/span>/);
+  assert.match(tile, /aria-label="Elegir/);
+  const modal = renderToStaticMarkup(React.createElement(VariantPicker, {product:coffee,items:[],busy:false,choose(){},close(){}}));
+  assert.ok(modal.includes("En agua") && modal.includes("$0.50"));
+  assert.ok(modal.includes("En leche") && modal.includes("$1.00"));
+  let state = reduce(initialCheckout(), {type:"begin"});
+  const unselected = reduce(state, {type:"add",product:coffee,lineId:"no-variant"});
+  assert.deepEqual(unselected.items, []);
+  state = pick(state, coffee, "water", coffee.variants[0]);
+  state = pick(state, coffee, "milk", coffee.variants[1]);
+  state = pick(state, coffee, "another-water", coffee.variants[0]);
+  assert.deepEqual(state.items.map(item => [item.variantId,item.quantity,item.priceCents]), [["agua",2,50],["leche",1,100]]);
+  assert.equal(total(state.items),200);
+});
+
+test("chocolate has one milk variant at the original price", () => {
+  const chocolate = products.find(product => product.id === "leche-con-chocolate");
+  assert.equal(chocolate.name, "Chocolate");
+  assert.equal(chocolate.category, "Bebidas");
+  assert.deepEqual(chocolate.variants, [{id:"leche",name:"Leche",priceCents:100}]);
+  const ProductTile = require("../app/product-tile.tsx").default;
+  const tile = renderToStaticMarkup(React.createElement(ProductTile, {product:chocolate,items:[],busy:false,choose(){}}));
+  assert.match(tile, /1 opción</);
+  const VariantPicker = require("../app/variant-picker.tsx").default;
+  const modal = renderToStaticMarkup(React.createElement(VariantPicker, {product:chocolate,items:[],busy:false,choose(){},close(){}}));
+  assert.ok(modal.includes("Leche") && modal.includes("$1.00"));
+  const state = pick(reduce(initialCheckout(), {type:"begin"}), chocolate, "chocolate-milk", chocolate.variants[0]);
+  assert.equal(total(state.items),100);
+  assert.equal(state.items[0].variantName,"Leche");
 });
