@@ -12,8 +12,8 @@ runInNewContext(ts.transpileModule(readFileSync(join(__dirname, "../app/manifest
 }).outputText, { exports: manifestModule.exports });
 const manifest = manifestModule.exports.default();
 
-test("standalone app manifest launches checkout and includes Android install icons", () => {
-  assert.equal(manifest.start_url, "/orders");
+test("standalone app manifest launches saved orders and includes Android install icons", () => {
+  assert.equal(manifest.start_url, "/history");
   assert.equal(manifest.scope, "/");
   assert.equal(manifest.display, "standalone");
   for (const icon of manifest.icons) {
@@ -59,7 +59,7 @@ test("service worker does not intercept order or catalog API calls or client nav
 
 test("navigation is network-first and offline launches show a Spanish error rather than stale data", async () => {
   const response = new Response("online");
-  const request = { url: "https://pos.example/orders", method: "GET", mode: "navigate" };
+  const request = { url: "https://pos.example/history", method: "GET", mode: "navigate" };
   assert.equal(await worker(async () => response)(request), response);
   const offline = await worker(async () => { throw new Error("offline"); })(request);
   assert.equal(offline.status, 503);

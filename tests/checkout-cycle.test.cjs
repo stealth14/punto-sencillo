@@ -389,3 +389,50 @@ test("cancelling the confirmation clears the selected table without discarding t
   assert.match(handler, /type: "cancelConfirmation"/);
   assert.ok(!handler.includes("clearReviewDraft"));
 });
+test("app opens saved orders and acknowledges a saved checkout by navigating to the orders list", () => {
+  const home = fs.readFileSync(require.resolve("../app/page.tsx"), "utf8");
+  assert.match(home, /redirect\("\/history"\)/);
+  const register = fs.readFileSync(require.resolve("../app/register.tsx"), "utf8");
+  const acknowledge = register.match(/function acknowledgeSavedOrder\(\)[\s\S]*?\n  \}/)[0];
+  assert.match(acknowledge, /router.replace\("\/history"\)/);
+});
+
+const OrderList = require("../app/order-list.tsx").default;
+const historyNow = Date.parse("2026-12-25T12:00:00Z");
+const historyOrders = [
+  { id: "first", number: 2, tableNumber: 1, createdAt: new Date(historyNow - 60000).toISOString(),
+    items: [{ id: "coffee", name: "Cafe", priceCents: 100, quantity: 2 }] },
+  { id: "second", number: 1, tableNumber: 2, createdAt: new Date(historyNow - 120000).toISOString(),
+    items: [{ id: "lunch", name: "Almuerzo", priceCents: 250, quantity: 1 }] },
+];
+function renderHistory(selectedId) {
+  return renderToStaticMarkup(React.createElement(OrderList, {
+    orders: historyOrders, now: historyNow, selectedId, busy: false, select() {}, remove() {},
+  }));
+}
+test("saved order heading includes only the order identity and time, not the product summary", () => {
+  const markup = renderHistory(null);
+  const heading = markup.slice(markup.indexOf('class="history-order-heading"'), markup.indexOf('class="history-order-products"'));
+  assert.match(heading, /history-order-number/);
+  assert.match(heading, /history-order-time/);
+  assert.match(heading, /history-order-total/);
+  assert.match(heading, /history-order-table/);
+  assert.ok(!heading.includes("Cafe"));
+  assert.match(markup, /class="history-order-products">2 × Cafe/);
+});
+test("saved order actions appear only below products of the selected order", () => {
+  const initial = renderHistory(null);
+  assert.equal((initial.match(/aria-expanded="false"/g) || []).length, 2);
+  assert.ok(!initial.includes("history-order-actions"));
+  for (const id of ["first", "second"]) {
+    const markup = renderHistory(id);
+    assert.equal((markup.match(/class="history-order-row selected"/g) || []).length, 1);
+    assert.equal((markup.match(/aria-expanded="true"/g) || []).length, 1);
+    assert.equal((markup.match(/class="history-order-actions"/g) || []).length, 1);
+    const row = markup.match(/<article class="history-order-row selected">[\s\S]*?<\/article>/)[0];
+    assert.ok(row.indexOf("history-order-products") < row.indexOf("history-order-actions"));
+    assert.ok(row.includes(`id="order-actions-${id}"`));
+    assert.ok(row.includes(`/order?id=${id}`));
+    assert.match(row, /aria-label="Eliminar orden"/);
+  }
+});

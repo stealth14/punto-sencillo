@@ -39,7 +39,7 @@ export default function OrderConfirmPrompt({ items, busy, error, orderNumber, nu
           <button ref={okButton} type="button" className="primary confirm-order-action" onClick={acknowledge} disabled={busy}>OK</button>
         </div>
       </> : <>
-      <h2 id="order-confirm-title" className="order-confirm-number">Orden N.º<strong aria-busy={numberLoading}>{orderNumber === null ? (numberLoading ? "Consultando..." : "-") : orderNumber}</strong></h2>
+      <h2 id="order-confirm-title" className="order-confirm-number">Orden #<strong aria-busy={numberLoading}>{orderNumber === null ? (numberLoading ? "Consultando..." : "-") : orderNumber}</strong></h2>
       <div className="order-confirm-total"><span>Total</span><strong>{money(total(items))}</strong></div>
       <fieldset className="order-table-picker" aria-label="Mesas" disabled={busy}>
         <div className="order-table-grid">

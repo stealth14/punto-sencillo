@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Punto Sencillo",
     description: "Punto de venta",
     lang: "es",
-    start_url: "/orders",
+    start_url: "/history",
     scope: "/",
     display: "standalone",
     background_color: "#f6f8fc",

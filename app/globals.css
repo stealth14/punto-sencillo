@@ -776,3 +776,63 @@ body { height:100dvh; min-height:0; overflow:hidden }
 }
 /* Provide a small vertical gap between category tabs and product buttons. */
 .checkout-product-panel .category-tab-strip { margin-bottom:16px }
+/* Minimal navbar without the bottom divider. */
+.main-header { border-bottom:0 }
+
+/* Order number and creation time share the full-width top row. */
+.history-order-row { padding:14px 0; min-width:0 }
+.history-order-row + .history-order-row { border-top:1px solid var(--border) }
+.history-order-heading { display:flex; justify-content:space-between; align-items:baseline; gap:10px; min-width:0 }
+.history-order-heading .history-order-number { margin:0; min-width:0 }
+.history-order-time { font-size:.8125rem; color:var(--muted); text-align:right; max-width:55%; overflow-wrap:anywhere; flex-shrink:1 }
+.history-order-row .history-order-details { padding:6px 0 0; min-width:0 }
+.history-order-identity { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 8px; min-width:0 }
+.history-order-table { color:var(--muted); font-size:.8125rem; font-weight:650 }
+.history-order-total { font-size:1rem; font-weight:750; color:#168557; flex-shrink:0; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:0 }
+.history-order-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); align-items:baseline; gap:8px }
+.history-order-time { max-width:min(40vw,22rem); min-width:0 }
+@media(max-width:380px) {
+  .history-order-heading { gap:5px }
+  .history-order-time,.history-order-heading .history-order-number,.history-order-table { font-size:.75rem }
+}
+
+.history-order-table-total { display:inline-flex; align-items:baseline; gap:6px; white-space:nowrap }
+/* Flat order list: only individual rows and their separating lines. */
+.history-order-list { min-width:0; padding:0; background:transparent; border:0; box-shadow:none }
+.app-page-scroll > main:has(.history-order-list) { margin-top:4px; margin-bottom:8px }
+/* Full-bleed separators, while preserving horizontal padding for order content. */
+.app-page-scroll > main:has(.history-order-list) { width:100%; max-width:none }
+.history-order-row { padding-inline:max(12px,calc((100% - 1150px)/2)) }
+.history-order-row + .history-order-row { border-top:2px solid #c3cad7 }
+
+/* Select a single order and reveal its contextual actions below the product list. */
+.history-order-row { padding:0 }
+.history-order-select {
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:14px max(12px,calc((100% - 1150px)/2));
+  color:var(--ink);
+  cursor:pointer;
+  touch-action:manipulation;
+  letter-spacing:var(--letter-spacing);
+}
+.history-order-select:hover { color:var(--ink) }
+.history-order-select:focus-visible { outline:2px solid var(--blue); outline-offset:-2px }
+.history-order-products { display:block; margin-top:6px; font-weight:650; overflow-wrap:anywhere }
+.history-order-row.selected { background:var(--light); box-shadow:inset 3px 0 var(--blue) }
+.history-order-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding:0 max(12px,calc((100% - 1150px)/2)) 12px }
+.history-order-actions > a,.history-order-actions > button {
+  min-height:44px;
+  min-width:105px;
+  padding:8px 14px;
+  border-radius:9px;
+  background:white;
+  border:1px solid var(--border);
+  font-size:.875rem;
+  font-weight:650;
+}
+.history-order-actions svg { width:18px; height:18px; flex-shrink:0 }
+.history-edit-action { color:var(--blue) }
+.history-delete-action { color:#c83b49 }
+.history-delete-action:hover { color:#a32230; border-color:#c83b49 }

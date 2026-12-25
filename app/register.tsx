@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef, useReducer } from "react";
-import { type Item, type ItemVariant, type OrderItem, type Order, type TableNumber, money, total, productCategory, orderItemName } from "./models";
+import { type Item, type ItemVariant, type OrderItem, type Order, type TableNumber, productCategory } from "./models";
 import { Icon } from "./icons";
 import Header from "./header";
 import AppShell from "./app-shell";
@@ -17,7 +17,7 @@ import { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft } 
 import OrderConfirmPrompt from "./order-confirm-prompt";
 import ActionConfirmPrompt from "./action-confirm-prompt";
 import { CollectionRequestError, requestCollection, requestOrderNumber } from "./client-api";
-import { formatOrderCreationTime, formatOrderCreationDate } from "./order-date";
+import OrderList from "./order-list";
 
 export default function Register({ view, id }: { view: "new" | "order" | "history" | "review"; id?: string }) {
   const router = useRouter();
@@ -26,6 +26,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   const editorHref = id ? "/order?id=" + encodeURIComponent(id) : "/orders";
   const listView = history;
   const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [products, setProducts] = useState<Item[]>([]);
   const [checkout, dispatch] = useReducer(checkoutReducer, undefined, initialCheckout);
@@ -179,6 +180,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     try {
       if (remove) {
         setOrders(await requestCollection<Order>("orders", "DELETE", { id: remove.id }));
+        setSelectedOrderId(null);
         setActionPrompt(null);
       } else {
         const orderId = id ?? (creationId.current ??= crypto.randomUUID());
@@ -207,11 +209,9 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   function acknowledgeSavedOrder() {
     if (saving.current || !savedOrder) return;
     setSavedOrder(null);
-    if (id) {
-      clearReviewDraft();
-      router.replace("/orders/review");
-    }
+    if (id) clearReviewDraft();
     pageScrollRef.current?.scrollTo({ top: 0 });
+    router.replace("/history");
   }
 
   const categories = [...new Set(products.map(productCategory))].sort((a, b) => Number(b === "Almuerzos") - Number(a === "Almuerzos"));
@@ -227,16 +227,9 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
       {error && !confirmationOpen && !actionPrompt && <p role="alert">{error}</p>}
       {notice && <p className="order-save-notice" role="status"><Icon name="check"/>{notice}</p>}
       {loading ? !error && <p>Cargando…</p> : listView ?
-        <section className="card">
-          {!orders.length && <div className="empty"><h3>Aún no hay órdenes</h3></div>}
-          {orders.map(order => <div className="line" key={order.id}>
-            <div className="details"><span className="history-order-number">Orden N.º {order.number}{order.tableNumber !== undefined && " · Mesa " + order.tableNumber}</span><strong>{order.items.map(item => item.quantity + " × " + orderItemName(item)).join(", ")}</strong>
-              <small><time dateTime={order.createdAt} title={formatOrderCreationDate(order.createdAt)}>{formatOrderCreationTime(order.createdAt, now)}</time></small></div>
-            <strong>{money(total(order.items))}</strong>
-            <Link aria-label="Editar orden" href={"/order?id=" + order.id}><Icon name="edit"/></Link>
-            <button aria-label="Eliminar orden" disabled={busy} onClick={() => { setError(""); setActionPrompt({ order }); }}><Icon name="trash"/></button>
-          </div>)}
-        </section> : reviewing ?
+        <OrderList orders={orders} now={now} selectedId={selectedOrderId} busy={busy}
+          select={orderId => setSelectedOrderId(current => current === orderId ? null : orderId)}
+          remove={order => { setError(""); setActionPrompt({ order }); }}/> : reviewing ?
         <OrderSummary items={items} lastAddedItemId={checkout.lastAddedItemId} busy={busy} editable={step === 2} editing={!!id} adjust={adjust}
           remove={itemId => dispatch({ type: "remove", id: itemId })} confirm={requestConfirmation}/> :
         <div className="checkout-workspace">

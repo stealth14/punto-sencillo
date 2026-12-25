@@ -1,5 +1,5 @@
-import Register from "./register";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <Register view="new" />;
+  redirect("/history");
 }

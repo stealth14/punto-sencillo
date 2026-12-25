@@ -6,7 +6,7 @@ const OFFLINE_PAGE = `<!doctype html>
 <title>Sin conexión · Punto Sencillo</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f6f8fc;color:#162138;font:16px system-ui,sans-serif}main{max-width:360px;text-align:center}h1{font-size:24px}p{color:#677388;line-height:1.5}a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;margin-top:12px;border-radius:12px;background:#3059ed;color:white;font-weight:600;text-decoration:none}
-</style></head><body><main><h1>Sin conexión</h1><p>Conéctate a internet para acceder a Punto Sencillo. No se pueden registrar ventas sin conexión.</p><a href="/orders">Volver a intentar</a></main></body></html>`;
+</style></head><body><main><h1>Sin conexión</h1><p>Conéctate a internet para acceder a Punto Sencillo. No se pueden registrar ventas sin conexión.</p><a href="/history">Volver a intentar</a></main></body></html>`;
 
 // Never cache or replay POS data, writes, or Next.js client navigation payloads.
 // Only document navigations have an offline error page; live data remains network-only.

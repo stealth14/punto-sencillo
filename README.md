@@ -44,7 +44,7 @@ The Next.js App Router keeps navigation client-side. The web app manifest, brand
 - Android (Chrome): open the deployed site, open the browser menu, and choose Install app or Add to Home screen.
 - iOS (Safari): open the deployed site, tap Share, choose Add to Home Screen, and enable Open as Web App if offered.
 
-The app opens at /orders. No install banner or extra checkout controls are required. Use a production build to test service worker registration (npm run build followed by npm start). HTTPS is required except on localhost.
+The app opens at /history (Órdenes). No install banner or extra checkout controls are required. Use a production build to test service worker registration (npm run build followed by npm start). HTTPS is required except on localhost.
 
 This is an online-first POS: the service worker displays a connection error for offline launches and never caches API data or queues sales. Persistent production storage and cashier authentication are separate requirements; installation alone does not make local JSON writes work on Vercel.
 

@@ -1,6 +1,36 @@
 {
   "orders": [
     {
+      "id": "dc706e4d-5bd3-4a49-9ffa-6b378981c3ec",
+      "number": 14,
+      "createdAt": "2026-12-25T22:22:57.991Z",
+      "items": [
+        {
+          "id": "3d7d6bbe-0d9b-4bce-adce-60c7f8915c15",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "7f0b16c1-a3f6-4681-98a4-92a6c75181df",
+      "number": 13,
+      "createdAt": "2026-12-25T22:19:20.371Z",
+      "items": [
+        {
+          "id": "7b68344d-4f19-4201-abca-3e1e069fb67f",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
       "id": "4089dd0e-0317-4fcb-bc37-ffd87e8c4990",
       "number": 12,
       "createdAt": "2026-12-25T22:16:31.723Z",
@@ -464,5 +494,5 @@
       "tableNumber": 2
     }
   ],
-  "lastOrderNumber": 12
+  "lastOrderNumber": 14
 }
