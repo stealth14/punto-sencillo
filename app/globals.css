@@ -395,7 +395,7 @@ main { width:min(100% - 64px,1150px); margin:clamp(32px,5vh,56px) auto }
   .checkout-product-panel .cycle-picker-heading { margin-bottom:8px }
   .checkout-product-panel .category-filter { gap:5px; margin-bottom:7px }
   .checkout-product-panel .category-filter button { font-size:0.75rem; min-height:32px; padding:5px 9px }
-  .checkout-product-panel .product-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr)); gap:0 }
+  .checkout-product-panel .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 }
   .checkout-product-panel .product-tile { padding:8px }
   .checkout-product-panel .variant-options { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .workspace-summary-footer { gap:8px; padding-top:6px }
