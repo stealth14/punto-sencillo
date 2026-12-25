@@ -2,3 +2,5 @@ improve navigation of the review order workflow
 display the history of the order using natural language in spanish (ex. hace 10 minutos)
 the app must work primarily locally and sync to remote when possible
 improve the feedback of the order creation
+management of tables
+list of delivered / non delivered items
