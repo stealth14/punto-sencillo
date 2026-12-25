@@ -492,3 +492,21 @@ main { width:min(100% - 64px,1150px); margin:clamp(32px,5vh,56px) auto }
 @media(max-width:300px) {
   .category-tab { flex-basis:calc((100% - 4px)/2) }
 }
+
+/* Installed app: keep controls clear of device notches and home indicators. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+body { padding:0 var(--safe-right) var(--safe-bottom) var(--safe-left); min-height:100dvh }
+.main-header { padding-top:var(--safe-top) }
+.checkout-workspace-main,.order-review-main {
+  height:calc(100dvh - 65px - var(--safe-top) - var(--safe-bottom));
+}
+@media(max-width:740px) {
+  .checkout-workspace-main,.order-review-main {
+    height:calc(100dvh - 61px - var(--safe-top) - var(--safe-bottom));
+  }
+}
