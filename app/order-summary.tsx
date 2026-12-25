@@ -46,7 +46,7 @@ export default function OrderSummary({ items, busy, editable, editing, lastAdded
             <div className="workspace-summary-footer">
               <div className="total" aria-live="polite">Total<strong>{items.length ? money(total(items)) : "$00.00"}</strong></div>
               <div className="workspace-summary-actions">
-                <button className="primary confirm-order-action" disabled={busy || !editable || !items.length} onClick={confirm}><Icon name="check"/>{busy ? "Guardando…" : editing ? "Guardar cambios" : "Confirmar orden"}</button>
+                <button className={"primary " + (editing ? "edit-order-action" : "confirm-order-action")} disabled={busy || !editable || !items.length} onClick={confirm}><Icon name={editing ? "edit" : "check"}/>{busy ? "Guardando…" : editing ? "Editar" : "Confirmar orden"}</button>
               </div>
             </div>
           </section>;

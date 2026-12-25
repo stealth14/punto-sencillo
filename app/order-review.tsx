@@ -29,7 +29,7 @@ export function OrderReview({ items, busy, editing, back, save }: {
     <div className="total review-total">Total<strong>{money(total(items))}</strong></div>
     <div className="review-actions">
       <button type="button" className="secondary-action" disabled={busy} onClick={back}><Icon name="arrowLeft"/>Volver a productos</button>
-      <button type="button" className="primary" disabled={busy || !items.length} onClick={save}><Icon name="check"/>{busy ? "Guardando…" : editing ? "Guardar cambios" : "Confirmar orden"}</button>
+      <button type="button" className={"primary " + (editing ? "edit-order-action" : "confirm-order-action")} disabled={busy || !items.length} onClick={save}><Icon name={editing ? "edit" : "check"}/>{busy ? "Guardando…" : editing ? "Editar" : "Confirmar orden"}</button>
     </div>
   </section>;
 }

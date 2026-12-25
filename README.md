@@ -15,7 +15,7 @@ Open http://localhost:3000.
 
 - `/` — Touch-friendly checkout. Start a new order, repeatedly open the product picker to add one product at a time, and confirm directly from the order summary.
 - `/items` — Create, list, edit and delete catalog products.
-- `/history` — List, edit and delete saved orders.
+- `/history` - List and edit saved orders. Deletion is not supported.
 - `/order?id=<order-id>` — Edit a saved order using the same product grid.
 
 ## Local data
@@ -60,4 +60,4 @@ Local development and self-hosted Node.js use the project-root `orders.json`. A 
 
 The API reads the current file without caching. Writes are serialized and use atomic replacement, and a new checkout keeps a stable order ID when retrying the save. Corrupt files are not silently overwritten. Vercel's temporary directory is private to the running function instance and can be cleared; it is **not** durable or shared storage. A database is still necessary before accepting real sales.
 
-Order numbering: the JSON file now contains an object with lastOrderNumber and orders. Legacy arrays are numbered oldest to newest on read and migrated on the next write. The preview does not consume a number; confirmation checks that it still matches the next number. Editing and deletion never change or reuse assigned numbers.
+Order numbering: the JSON file now contains an object with lastOrderNumber and orders. Legacy arrays are numbered oldest to newest on read and migrated on the next write. The preview does not consume a number; confirmation checks that it still matches the next number. Editing never changes or reuses assigned numbers.

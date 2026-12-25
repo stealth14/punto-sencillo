@@ -6,6 +6,7 @@
   --text-line-height: 1.4;
   font-size: calc(100% * var(--font-scale));
   --blue:#3059ed; --ink:#162138; --muted:#677388; --border:#e2e6ef; --light:#eef3ff;
+  --edit-amber:#f59e0b; --edit-amber-hover:#e08a00; --edit-ink:#162138;
 }
 body { background:#f6f8fc; color:var(--ink); font:0.9375rem var(--font-geist-sans),sans-serif; text-transform:uppercase; letter-spacing:var(--letter-spacing); line-height:var(--text-line-height); min-height:100vh }
 a,button { text-transform:inherit; letter-spacing:var(--label-letter-spacing); color:inherit; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:9px; border:none; font:inherit; background:none; transition:.15s }
@@ -472,6 +473,8 @@ main { width:min(100% - 64px,1150px); margin:clamp(32px,5vh,56px) auto }
 .primary.confirm-order-action { background:#168557; color:white; box-shadow:0 3px 7px #16855722 }
 .primary.confirm-order-action:hover:not(:disabled) { background:#106c46; color:white }
 .primary.confirm-order-action:disabled { opacity:.45 }
+.primary.edit-order-action { background:var(--edit-amber); color:var(--edit-ink); box-shadow:0 3px 7px #f59e0b22 }
+.primary.edit-order-action:hover:not(:disabled) { background:var(--edit-amber-hover); color:var(--edit-ink) }
 @media(max-width:570px) {
   .main-header .direct-navigation-bar { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:7px }
   .main-header .header-wordmark { display:none }
@@ -827,12 +830,11 @@ body { height:100dvh; min-height:0; overflow:hidden }
   min-width:105px;
   padding:8px 14px;
   border-radius:9px;
-  background:white;
-  border:1px solid var(--border);
+  border:0;
+  color:white;
   font-size:.875rem;
   font-weight:650;
 }
 .history-order-actions svg { width:18px; height:18px; flex-shrink:0 }
-.history-edit-action { color:var(--blue) }
-.history-delete-action { color:#c83b49 }
-.history-delete-action:hover { color:#a32230; border-color:#c83b49 }
+.history-order-actions > .history-edit-action { background:var(--edit-amber); color:var(--edit-ink) }
+.history-order-actions > .history-edit-action:hover { background:var(--edit-amber-hover); color:var(--edit-ink) }

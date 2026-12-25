@@ -94,9 +94,11 @@ export function createOrderStore(file: string) {
 
   function mutate(request: Request) {
     return serialize(async () => {
+      if (request.method !== "POST" && request.method !== "PUT") {
+        return json({ error: "Operación no permitida." }, 405);
+      }
       const data = await request.json().catch(() => null);
       const creating = request.method === "POST";
-      const deleting = request.method === "DELETE";
       if (!data || (!creating && typeof data.id !== "string") ||
           (creating && data.id !== undefined && !isUuid(data.id))) {
         return json({ error: "Orden inválida." }, 400);
@@ -106,31 +108,27 @@ export function createOrderStore(file: string) {
       const index = orders.findIndex(order => order.id === id);
       if (!creating && index < 0) return json({ error: "Orden no encontrada." }, 404);
 
-      if (deleting) {
-        orders.splice(index, 1);
-      } else {
-        if (!validOrderItems(data.items)) return json({ error: "Productos inválidos." }, 400);
-        if (!validTableNumber(data.tableNumber)) return json({ error: "Selecciona una mesa del 1 al 4." }, 400);
-        const items = normalizeItems(data.items);
-        if (creating && index >= 0) {
-          // Retrying an acknowledged or interrupted POST must not create another sale.
-          return orders[index].tableNumber === data.tableNumber && JSON.stringify(normalizeItems(orders[index].items)) === JSON.stringify(items)
-            ? json(orders)
-            : json({ error: "Esta orden ya fue registrada con otros productos." }, 409);
-        }
-        if (creating && data.expectedNumber !== undefined && data.expectedNumber !== lastOrderNumber + 1) {
-          return json({ error: "El número de orden cambió. Confirma nuevamente.", nextOrderNumber: lastOrderNumber + 1 }, 409);
-        }
-        const order: Order = {
-          id,
-          number: creating ? lastOrderNumber + 1 : orders[index].number,
-          createdAt: creating ? new Date().toISOString() : orders[index].createdAt,
-          items,
-          tableNumber: data.tableNumber,
-        };
-        if (creating) orders.unshift(order);
-        else orders[index] = order;
+      if (!validOrderItems(data.items)) return json({ error: "Productos inválidos." }, 400);
+      if (!validTableNumber(data.tableNumber)) return json({ error: "Selecciona una mesa del 1 al 4." }, 400);
+      const items = normalizeItems(data.items);
+      if (creating && index >= 0) {
+        // Retrying an acknowledged or interrupted POST must not create another sale.
+        return orders[index].tableNumber === data.tableNumber && JSON.stringify(normalizeItems(orders[index].items)) === JSON.stringify(items)
+          ? json(orders)
+          : json({ error: "Esta orden ya fue registrada con otros productos." }, 409);
       }
+      if (creating && data.expectedNumber !== undefined && data.expectedNumber !== lastOrderNumber + 1) {
+        return json({ error: "El número de orden cambió. Confirma nuevamente.", nextOrderNumber: lastOrderNumber + 1 }, 409);
+      }
+      const order: Order = {
+        id,
+        number: creating ? lastOrderNumber + 1 : orders[index].number,
+        createdAt: creating ? new Date().toISOString() : orders[index].createdAt,
+        items,
+        tableNumber: data.tableNumber,
+      };
+      if (creating) orders.unshift(order);
+      else orders[index] = order;
       await writeOrders({ orders, lastOrderNumber: creating ? lastOrderNumber + 1 : lastOrderNumber });
       return json(orders, creating ? 201 : 200);
     });

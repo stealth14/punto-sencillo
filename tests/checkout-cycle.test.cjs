@@ -127,6 +127,18 @@ test("history header offers both workflow tabs and confirmation uses the green a
   assert.ok(summary(state).includes("confirm-order-action"));
 });
 
+test("editing uses a dedicated edit action while new orders retain confirmation", () => {
+  const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "edit-product");
+  const markup = renderToStaticMarkup(React.createElement(Summary, {
+    items: state.items, busy: false, editable: true, editing: true,
+    adjust() {}, remove() {}, confirm() {},
+  }));
+  assert.match(markup, /class="primary edit-order-action"[^>]*>[\s\S]*?Editar<\/button>/);
+  assert.ok(!markup.includes("Guardar cambios"));
+  assert.ok(!markup.includes("confirm-order-action"));
+  assert.match(summary(state), /class="primary confirm-order-action"[^>]*>[\s\S]*?Confirmar orden<\/button>/);
+});
+
 test("catalog stays visible before starting and retains the selected category when an order begins", () => {
   let state = initialCheckout();
   assert.equal(state.picker.type, "products");
@@ -303,7 +315,7 @@ test("destructive actions use an accessible in-app confirmation dialog with sepa
   for (const source of ["../app/register.tsx", "../app/items/catalog.tsx"]) {
     const code = fs.readFileSync(require.resolve(source), "utf8");
     assert.ok(!/window\.(confirm|alert|prompt)\s*\(/.test(code));
-    assert.ok(code.includes("<ActionConfirmPrompt"));
+    if (source.includes("/items/")) assert.ok(code.includes("<ActionConfirmPrompt"));
   }
 });
 test("new order ID survives review, back to editor and a save retry", () => {
@@ -407,7 +419,7 @@ const historyOrders = [
 ];
 function renderHistory(selectedId) {
   return renderToStaticMarkup(React.createElement(OrderList, {
-    orders: historyOrders, now: historyNow, selectedId, busy: false, select() {}, remove() {},
+    orders: historyOrders, now: historyNow, selectedId, busy: false, select() {},
   }));
 }
 test("saved order heading includes only the order identity and time, not the product summary", () => {
@@ -433,6 +445,7 @@ test("saved order actions appear only below products of the selected order", () 
     assert.ok(row.indexOf("history-order-products") < row.indexOf("history-order-actions"));
     assert.ok(row.includes(`id="order-actions-${id}"`));
     assert.ok(row.includes(`/order?id=${id}`));
-    assert.match(row, /aria-label="Eliminar orden"/);
+    assert.match(row, /aria-label="Editar orden"/);
+    assert.ok(!row.includes("Eliminar"));
   }
 });

@@ -5,4 +5,4 @@ export const dynamic = "force-dynamic";
 
 const { get, mutate } = createOrderStore(orderFilePath());
 
-export { get as GET, mutate as POST, mutate as PUT, mutate as DELETE };
+export { get as GET, mutate as POST, mutate as PUT };

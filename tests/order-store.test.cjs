@@ -54,7 +54,7 @@ test("create writes the full order, history reads disk, and retry does not dupli
   assert.deepEqual(JSON.parse(await fsp.readFile(file, "utf8")), { lastOrderNumber: 1, orders: saved });
 });
 
-test("concurrent creations, editing, and deletion preserve the saved history", async t => {
+test("concurrent creations and editing preserve the saved history and deletion is rejected", async t => {
   const { store, file } = await fixture(t);
   const ids = Array.from({ length: 8 }, () => crypto.randomUUID());
   const responses = await Promise.all(ids.map(id => store.mutate(request("POST", { tableNumber: 2, id, items: [item] }))));
@@ -68,10 +68,10 @@ test("concurrent creations, editing, and deletion preserve the saved history", a
   assert.equal(edited.find(order => order.id === ids[0]).items[0].quantity, 3);
   assert.equal(edited.find(order => order.id === ids[0]).number, 1);
   assert.equal(edited.find(order => order.id === ids[0]).tableNumber, 3);
-  const remaining = await (await store.mutate(request("DELETE", { id: ids[1] }))).json();
-  assert.equal(remaining.length, ids.length - 1);
-  assert.ok(!remaining.some(order => order.id === ids[1]));
-  assert.deepEqual(JSON.parse(await fsp.readFile(file, "utf8")), { lastOrderNumber: 8, orders: remaining });
+  const rejected = await store.mutate(request("DELETE", { id: ids[1] }));
+  assert.equal(rejected.status, 405);
+  assert.deepEqual(await (await store.get()).json(), edited);
+  assert.deepEqual(JSON.parse(await fsp.readFile(file, "utf8")), { lastOrderNumber: 8, orders: edited });
 });
 
 test("empty requests are rejected and a malformed file is not overwritten", async t => {
@@ -98,7 +98,7 @@ test("preview numbering does not consume numbers and conflicts require reconfirm
   const created = await store.mutate(request("POST", { tableNumber: 2, id, items: [item], expectedNumber: 2 }));
   assert.equal((await created.json())[0].number, 2);
   assert.deepEqual(await (await store.get(preview(id))).json(), { number: 2 });
-  await store.mutate(request("DELETE", { id }));
+  assert.equal((await store.mutate(request("DELETE", { id }))).status, 405);
   const restarted = createOrderStore(file);
   const next = crypto.randomUUID();
   assert.deepEqual(await (await restarted.get(preview(next))).json(), { number: 3 });

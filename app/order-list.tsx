@@ -3,13 +3,12 @@ import { Icon } from "./icons";
 import { type Order, money, orderItemName, total } from "./models";
 import { formatOrderCreationTime, formatOrderCreationDate } from "./order-date";
 
-export default function OrderList({ orders, now, selectedId, busy, select, remove }: {
+export default function OrderList({ orders, now, selectedId, busy, select }: {
   orders: Order[];
   now: number;
   selectedId: string | null;
   busy: boolean;
   select: (id: string) => void;
-  remove: (order: Order) => void;
 }) {
   return <section className="history-order-list" aria-label="Órdenes guardadas">
     {!orders.length && <div className="empty"><h3>Aún no hay órdenes</h3></div>}
@@ -33,7 +32,6 @@ export default function OrderList({ orders, now, selectedId, busy, select, remov
         </button>
         {selected && <div id={actionsId} className="history-order-actions">
           <Link className="history-edit-action" aria-label="Editar orden" href={"/order?id=" + encodeURIComponent(order.id)}><Icon name="edit"/>Editar</Link>
-          <button type="button" className="history-delete-action" aria-label="Eliminar orden" disabled={busy} onClick={() => remove(order)}><Icon name="trash"/>Eliminar</button>
         </div>}
       </article>;
     })}

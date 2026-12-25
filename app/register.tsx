@@ -15,7 +15,6 @@ import CheckoutTotal from "./checkout-total";
 import { checkoutReducer, initialCheckout } from "./checkout-state";
 import { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft } from "./order-draft";
 import OrderConfirmPrompt from "./order-confirm-prompt";
-import ActionConfirmPrompt from "./action-confirm-prompt";
 import { CollectionRequestError, requestCollection, requestOrderNumber } from "./client-api";
 import OrderList from "./order-list";
 
@@ -39,7 +38,6 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   const [tableNumber, setTableNumber] = useState<TableNumber | undefined>(undefined);
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
   const [numberLoading, setNumberLoading] = useState(false);
-  const [actionPrompt, setActionPrompt] = useState<{ order: Order } | null>(null);
   const pageScrollRef = useRef<HTMLDivElement>(null);
   const saving = useRef(false);
   const reviewSession = useRef(false);
@@ -142,12 +140,6 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     setError("");
   }
 
-  function closeActionPrompt() {
-    if (saving.current) return;
-    setActionPrompt(null);
-    setError("");
-  }
-
   async function requestConfirmation() {
     if (saving.current || savedOrder || numberLoading || !items.length || step !== 2) return;
     setError("");
@@ -172,29 +164,22 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     setError("");
   }
 
-  async function persist(remove?: Order) {
-    if (saving.current || savedOrder || (!remove && (step !== 2 || !confirmationOpen || !items.length || numberLoading || orderNumber === null || tableNumber === undefined))) return;
-    if (remove && (actionPrompt?.order.id !== remove.id)) return;
+  async function persist() {
+    if (saving.current || savedOrder || step !== 2 || !confirmationOpen || !items.length || numberLoading || orderNumber === null || tableNumber === undefined) return;
     saving.current = true;
     setBusy(true); setError("");
     try {
-      if (remove) {
-        setOrders(await requestCollection<Order>("orders", "DELETE", { id: remove.id }));
-        setSelectedOrderId(null);
-        setActionPrompt(null);
-      } else {
-        const orderId = id ?? (creationId.current ??= crypto.randomUUID());
-        const list = await requestCollection<Order>("orders", id ? "PUT" : "POST", { id: orderId, items, expectedNumber: orderNumber, tableNumber });
-        const saved = list.find(order => order.id === orderId);
-        if (!saved) throw new Error("Saved order not returned");
-        setOrderNumber(null);
-        setTableNumber(undefined);
-        reviewSession.current = false;
-        creationId.current = undefined;
-        clearReviewDraft(id);
-        setSavedOrder(saved);
-        dispatch({ type: "confirmed" });
-      }
+      const orderId = id ?? (creationId.current ??= crypto.randomUUID());
+      const list = await requestCollection<Order>("orders", id ? "PUT" : "POST", { id: orderId, items, expectedNumber: orderNumber, tableNumber });
+      const saved = list.find(order => order.id === orderId);
+      if (!saved) throw new Error("Saved order not returned");
+      setOrderNumber(null);
+      setTableNumber(undefined);
+      reviewSession.current = false;
+      creationId.current = undefined;
+      clearReviewDraft(id);
+      setSavedOrder(saved);
+      dispatch({ type: "confirmed" });
     } catch (error) {
       if (error instanceof CollectionRequestError && error.status === 409 && error.nextOrderNumber) {
         setOrderNumber(error.nextOrderNumber);
@@ -218,18 +203,17 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   const activeCategory = categories.includes(category) ? category : categories[0];
   return <>
     <AppShell scrollRef={pageScrollRef} header={<Header active={history ? "history" : "order"}
-      workflow={history ? undefined : { selected: reviewing ? "summary" : "products", disabled: loading || busy || confirmationOpen || !!savedOrder || !!variantProduct || !!actionPrompt, select: tab => {
+      workflow={history ? undefined : { selected: reviewing ? "summary" : "products", disabled: loading || busy || confirmationOpen || !!savedOrder || !!variantProduct, select: tab => {
         if (tab === "summary" && !reviewing) openReview();
         if (tab === "products" && reviewing) backToEditor();
       } }}/>}>
     <main className={reviewing ? "order-review-main" : !listView ? "checkout-workspace-main" : undefined}>
       {!reviewing && !listView && id && <div className="heading"><h1>Editar orden</h1></div>}
-      {error && !confirmationOpen && !actionPrompt && <p role="alert">{error}</p>}
+      {error && !confirmationOpen && <p role="alert">{error}</p>}
       {notice && <p className="order-save-notice" role="status"><Icon name="check"/>{notice}</p>}
       {loading ? !error && <p>Cargando…</p> : listView ?
         <OrderList orders={orders} now={now} selectedId={selectedOrderId} busy={busy}
-          select={orderId => setSelectedOrderId(current => current === orderId ? null : orderId)}
-          remove={order => { setError(""); setActionPrompt({ order }); }}/> : reviewing ?
+          select={orderId => setSelectedOrderId(current => current === orderId ? null : orderId)}/> : reviewing ?
         <OrderSummary items={items} lastAddedItemId={checkout.lastAddedItemId} busy={busy} editable={step === 2} editing={!!id} adjust={adjust}
           remove={itemId => dispatch({ type: "remove", id: itemId })} confirm={requestConfirmation}/> :
         <div className="checkout-workspace">
@@ -248,13 +232,6 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     </main>
     </AppShell>
     {variantProduct && <VariantPicker product={variantProduct} items={items} busy={busy || confirmationOpen} close={() => dispatch({ type: "backFromVariant" })} choose={variant => add(variantProduct, variant)}/>}
-    {actionPrompt && <ActionConfirmPrompt
-      title="¿Eliminar orden?"
-      description="Se eliminará esta orden y todos sus productos."
-      cancelLabel="Volver"
-      confirmLabel="Eliminar"
-      busyLabel="Eliminando..." busy={busy} error={error} cancel={closeActionPrompt}
-      confirm={() => void persist(actionPrompt.order)}/>}
     {(confirmationOpen || savedOrder) && <OrderConfirmPrompt items={items} tableNumber={tableNumber} selectTable={setTableNumber} orderNumber={orderNumber} numberLoading={numberLoading} busy={busy} error={error} savedOrder={savedOrder} acknowledge={acknowledgeSavedOrder} cancel={cancelConfirmation} confirm={() => persist()}/>}
   </>;
 }
