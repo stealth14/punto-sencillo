@@ -40,7 +40,7 @@ export function checkoutReducer(state: CheckoutState, action: CheckoutAction): C
     case "cancelOrder":
       return state.step === 2 && !state.confirmationOpen ? initialCheckout() : state;
     case "confirmed":
-      return { ...initialCheckout(), notice: "Orden guardada correctamente." };
+      return initialCheckout();
   }
 
   if (action.type === "category") return state.confirmationOpen ? state : { ...state, category: action.category };

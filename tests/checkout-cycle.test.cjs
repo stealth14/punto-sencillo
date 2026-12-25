@@ -349,3 +349,22 @@ test("confirmation displays the server-assigned order number and waits for it be
   const pending = renderToStaticMarkup(React.createElement(Prompt, { ...props, orderNumber: null, numberLoading: true }));
   assert.match(pending, /class="primary confirm-order-action" disabled=""/);
 });
+
+
+test("saved order remains in the confirmation dialog with only an OK action", () => {
+  const Prompt = require("../app/order-confirm-prompt.tsx").default;
+  const savedOrder = { id: "order", number: 42, tableNumber: 3, createdAt: "2026-12-25T12:00:00Z",
+    items: [{ id:"one", name:"Cafe", quantity:2, priceCents:100 }] };
+  const markup = renderToStaticMarkup(React.createElement(Prompt, {
+    items: [], orderNumber: null, numberLoading: false, busy: false, error: "", savedOrder,
+    selectTable() {}, acknowledge() {}, cancel() {}, confirm() {},
+  }));
+  assert.match(markup, /<strong aria-busy="false">42<\/strong>/);
+  assert.match(markup, /\$2\.00/);
+  assert.match(markup, /Orden guardada/);
+  assert.match(markup, /Mesa 3/);
+  assert.match(markup, />OK<\/button>/);
+  assert.equal((markup.match(/<button\b/g) || []).length, 1);
+  assert.ok(!markup.includes("Seleccionar mesa"));
+  assert.equal(reduce(initialCheckout(), { type:"confirmed" }).notice, "");
+});

@@ -12,7 +12,7 @@ import ProductTile from "./product-tile";
 import OrderSummary from "./order-summary";
 import CheckoutTotal from "./checkout-total";
 import { checkoutReducer, initialCheckout } from "./checkout-state";
-import { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft, markOrderSaved, takeOrderSavedNotice } from "./order-draft";
+import { readReviewDraft, writeReviewDraft, clearReviewDraft, takeReviewDraft } from "./order-draft";
 import OrderConfirmPrompt from "./order-confirm-prompt";
 import ActionConfirmPrompt from "./action-confirm-prompt";
 import { CollectionRequestError, requestCollection, requestOrderNumber } from "./client-api";
@@ -33,6 +33,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [savedOrder, setSavedOrder] = useState<Order | null>(null);
   const [tableNumber, setTableNumber] = useState<TableNumber | undefined>(undefined);
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
   const [numberLoading, setNumberLoading] = useState(false);
@@ -77,7 +78,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
           setTableNumber(draft?.tableNumber ?? existingTable);
           reviewSession.current = false;
           dispatch({ type: "load", items: draft?.items ?? current, editing: !!id, active: draft?.active ?? !!draft, category: draft?.category,
-            notice: !id && takeOrderSavedNotice() ? "Orden guardada correctamente." : "" });
+            notice: "" });
         }
         if (active) setLoading(false);
       } catch {
@@ -107,7 +108,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   }
 
   function backToEditor() {
-    if (saving.current || confirmationOpen) return;
+    if (saving.current || confirmationOpen || savedOrder) return;
     writeReviewDraft(id, { items, category, active: step === 2, creationId: creationId.current, tableNumber });
     router.replace(editorHref);
   }
@@ -145,7 +146,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   }
 
   async function requestConfirmation() {
-    if (saving.current || numberLoading || !items.length || step !== 2) return;
+    if (saving.current || savedOrder || numberLoading || !items.length || step !== 2) return;
     setError("");
     setOrderNumber(null);
     setNumberLoading(true);
@@ -168,7 +169,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   }
 
   async function persist(remove?: Order) {
-    if (saving.current || (!remove && (step !== 2 || !confirmationOpen || !items.length || numberLoading || orderNumber === null || tableNumber === undefined))) return;
+    if (saving.current || savedOrder || (!remove && (step !== 2 || !confirmationOpen || !items.length || numberLoading || orderNumber === null || tableNumber === undefined))) return;
     if (remove && (actionPrompt?.order.id !== remove.id)) return;
     saving.current = true;
     setBusy(true); setError("");
@@ -186,10 +187,8 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
         reviewSession.current = false;
         creationId.current = undefined;
         clearReviewDraft(id);
+        setSavedOrder(saved);
         dispatch({ type: "confirmed" });
-        if (!id) markOrderSaved();
-        router.replace(id ? "/history" : "/orders");
-        window.scrollTo({ top: 0 });
       }
     } catch (error) {
       if (error instanceof CollectionRequestError && error.status === 409 && error.nextOrderNumber) {
@@ -202,11 +201,21 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
     }
   }
 
+  function acknowledgeSavedOrder() {
+    if (saving.current || !savedOrder) return;
+    setSavedOrder(null);
+    if (id) {
+      clearReviewDraft();
+      router.replace("/orders/review");
+    }
+    window.scrollTo({ top: 0 });
+  }
+
   const categories = [...new Set(products.map(productCategory))].sort((a, b) => Number(b === "Almuerzos") - Number(a === "Almuerzos"));
   const activeCategory = categories.includes(category) ? category : categories[0];
   return <>
     <Header active={history ? "history" : "order"}
-      workflow={history ? undefined : { selected: reviewing ? "summary" : "products", disabled: loading || busy || confirmationOpen || !!variantProduct || !!actionPrompt, select: tab => {
+      workflow={history ? undefined : { selected: reviewing ? "summary" : "products", disabled: loading || busy || confirmationOpen || !!savedOrder || !!variantProduct || !!actionPrompt, select: tab => {
         if (tab === "summary" && !reviewing) openReview();
         if (tab === "products" && reviewing) backToEditor();
       } }}/>
@@ -249,6 +258,6 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
       confirmLabel="Eliminar"
       busyLabel="Eliminando..." busy={busy} error={error} cancel={closeActionPrompt}
       confirm={() => void persist(actionPrompt.order)}/>}
-    {confirmationOpen && <OrderConfirmPrompt items={items} tableNumber={tableNumber} selectTable={setTableNumber} orderNumber={orderNumber} numberLoading={numberLoading} busy={busy} error={error} cancel={cancelConfirmation} confirm={() => persist()}/>}
+    {(confirmationOpen || savedOrder) && <OrderConfirmPrompt items={items} tableNumber={tableNumber} selectTable={setTableNumber} orderNumber={orderNumber} numberLoading={numberLoading} busy={busy} error={error} savedOrder={savedOrder} acknowledge={acknowledgeSavedOrder} cancel={cancelConfirmation} confirm={() => persist()}/>}
   </>;
 }

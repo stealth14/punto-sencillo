@@ -706,3 +706,38 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
   box-shadow:none;
   cursor:not-allowed;
 }
+
+/* The same dialog becomes an acknowledgement screen only after the API succeeds. */
+.checkout-confirm-dialog .order-success {
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:clamp(10px,2vmin,20px);
+}
+.order-success-icon {
+  display:grid;
+  place-items:center;
+  width:clamp(76px,20vmin,180px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#e2f5ea;
+  color:#168557;
+}
+.order-success-icon svg { width:55%; height:55%; stroke-width:2.5 }
+.order-success h3 { color:#168557; font-size:clamp(1.35rem,4.8vmin,2.75rem); line-height:1.2; max-width:24ch }
+.order-success p { font-size:clamp(1.1rem,3.5vmin,1.8rem); color:var(--muted); font-weight:650 }
+.checkout-confirm-dialog .order-success-actions { grid-template-columns:1fr }
+@media (orientation:landscape) and (max-height:500px) {
+  .checkout-confirm-dialog .order-success { gap:6px }
+  .order-success-icon { width:clamp(44px,15dvh,72px) }
+  .order-success h3 { font-size:1.25rem }
+  .order-success p { font-size:1rem }
+}
+.checkout-confirm-dialog .order-success-actions > button {
+  font-size:clamp(1.8rem,6vmin,3rem);
+  font-weight:750;
+}

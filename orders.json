@@ -1,1 +1,138 @@
-[]
+{
+  "orders": [
+    {
+      "id": "f3e13349-e0b5-4924-a3e8-2a032085d4b3",
+      "number": 7,
+      "createdAt": "2026-12-25T21:30:03.619Z",
+      "items": [
+        {
+          "id": "62c4641a-bb86-4631-9860-92734be3965e",
+          "name": "Solo sopa",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        },
+        {
+          "id": "39a83d61-8788-47f1-96ca-04cf0d946408",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        },
+        {
+          "id": "ba20a354-21c2-4938-ba3c-cd64347739e7",
+          "name": "Almuerzo del día",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "almuerzo-del-dia"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "e496417a-21a1-4968-95a6-e1d9608db7f2",
+      "number": 6,
+      "createdAt": "2026-12-25T21:29:33.574Z",
+      "items": [
+        {
+          "id": "1d4e77f6-266a-4d8d-9837-d852bcb268a8",
+          "name": "Solo sopa",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        }
+      ],
+      "tableNumber": 3
+    },
+    {
+      "id": "62742642-e666-4943-aa97-36134b481032",
+      "number": 5,
+      "createdAt": "2026-12-25T21:28:15.523Z",
+      "items": [
+        {
+          "id": "850fe007-81e1-44ce-b268-4a3446cdc41d",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "dd343d6d-12ca-420a-8b6e-bbfee41906f9",
+      "number": 4,
+      "createdAt": "2026-12-25T21:27:40.539Z",
+      "items": [
+        {
+          "id": "e596f96e-011e-417f-ace4-e5006b13fec8",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "c723a396-0c5e-4e70-82b0-ce04edc49993",
+      "number": 3,
+      "createdAt": "2026-12-25T21:26:42.748Z",
+      "items": [
+        {
+          "id": "e8954bbb-3c35-4ff8-bc88-aeffe6fd0178",
+          "name": "Solo sopa",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        }
+      ],
+      "tableNumber": 4
+    },
+    {
+      "id": "e37069c8-3490-4108-bf63-9c3cc5fe0804",
+      "number": 2,
+      "createdAt": "2026-12-25T21:23:09.136Z",
+      "items": [
+        {
+          "id": "a0a76146-ee50-4644-8a71-667567e82d21",
+          "name": "Solo sopa",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        },
+        {
+          "id": "e2bad8bb-c5c5-445f-91ea-e7946aaa9833",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 1
+    },
+    {
+      "id": "6a36da18-be0e-44f3-bd9d-afab7022d5c4",
+      "number": 1,
+      "createdAt": "2026-12-25T21:22:09.749Z",
+      "items": [
+        {
+          "id": "6d558117-43ee-4701-b02c-3868f8960768",
+          "name": "Seco de carne",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "seco-de-carne"
+        },
+        {
+          "id": "39107107-f541-40cc-98b0-da2f067fa8fb",
+          "name": "Guatita",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "guatita"
+        }
+      ],
+      "tableNumber": 2
+    }
+  ],
+  "lastOrderNumber": 7
+}

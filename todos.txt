@@ -6,3 +6,5 @@ management of tables
 list of delivered / non delivered items
 order paid / not paid button
 order table selector
+history page items should be more visible and manageables
+display success order on the order confirmation modal
