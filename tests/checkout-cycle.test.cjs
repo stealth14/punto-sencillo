@@ -381,3 +381,11 @@ test("all application pages place the shared header outside a dedicated scroll r
     assert.match(fs.readFileSync(require.resolve(file), "utf8"), /<AppShell[^>]*header=\{<Header/);
   }
 });
+
+test("cancelling the confirmation clears the selected table without discarding the order", () => {
+  const source = fs.readFileSync(require.resolve("../app/register.tsx"), "utf8");
+  const handler = source.match(/function cancelConfirmation\(\)[\s\S]*?\n  \}/)[0];
+  assert.match(handler, /setTableNumber\(undefined\)/);
+  assert.match(handler, /type: "cancelConfirmation"/);
+  assert.ok(!handler.includes("clearReviewDraft"));
+});

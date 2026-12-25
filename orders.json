@@ -1,6 +1,51 @@
 {
   "orders": [
     {
+      "id": "b4e6a360-d2ca-490d-a8c6-1d75846498be",
+      "number": 11,
+      "createdAt": "2026-12-25T21:54:55.235Z",
+      "items": [
+        {
+          "id": "553d25be-13a9-4509-b627-2dc445317671",
+          "name": "Solo sopa",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        },
+        {
+          "id": "7575ed62-c34c-4a6f-9eea-5f71d651e1e1",
+          "name": "Solo segundo mas jugo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        },
+        {
+          "id": "6847e791-f781-47cf-bb11-7ef8f8e38a40",
+          "name": "Almuerzo del día",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "almuerzo-del-dia"
+        },
+        {
+          "id": "ab6cac3a-8cff-4bd5-a143-f2a846766b08",
+          "name": "Morocho",
+          "quantity": 1,
+          "priceCents": 100,
+          "productId": "morocho"
+        },
+        {
+          "id": "3ba0e489-d0ab-402e-b4f5-4280a416c67b",
+          "name": "Chocolate",
+          "quantity": 1,
+          "priceCents": 100,
+          "productId": "leche-con-chocolate",
+          "variantId": "leche",
+          "variantName": "Leche"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
       "id": "c63ecf87-b517-475a-8b6d-0073f5e3a24a",
       "number": 10,
       "createdAt": "2026-12-25T21:48:16.411Z",
@@ -355,5 +400,5 @@
       "tableNumber": 2
     }
   ],
-  "lastOrderNumber": 10
+  "lastOrderNumber": 11
 }

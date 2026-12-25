@@ -58,7 +58,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
           if (id && !draft && !existing) throw new Error("Order not found");
           reviewSession.current = !!draft || !!existing;
           creationId.current = !id ? draft?.creationId : undefined;
-          setTableNumber(draft?.tableNumber ?? existing?.tableNumber);
+          setTableNumber(draft ? draft.tableNumber : existing?.tableNumber);
           dispatch({ type: "load", items: draft?.items ?? existing?.items ?? [], editing: !!id, active: draft?.active ?? !!draft, category: draft?.category });
         } else {
           const [catalog, list] = await Promise.all([
@@ -77,7 +77,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
           // Consume the handoff when returning from review; don't keep a resumable pending order.
           const draft = takeReviewDraft(id);
           creationId.current = !id ? draft?.creationId : undefined;
-          setTableNumber(draft?.tableNumber ?? existingTable);
+          setTableNumber(draft ? draft.tableNumber : existingTable);
           reviewSession.current = false;
           dispatch({ type: "load", items: draft?.items ?? current, editing: !!id, active: draft?.active ?? !!draft, category: draft?.category,
             notice: "" });
@@ -166,6 +166,7 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
   function cancelConfirmation() {
     if (saving.current || numberLoading) return;
     setOrderNumber(null);
+    setTableNumber(undefined);
     dispatch({ type: "cancelConfirmation" });
     setError("");
   }
