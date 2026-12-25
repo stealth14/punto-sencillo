@@ -114,14 +114,13 @@ test("cancelling an active order resets the cycle without saving", () => {
   assert.ok(summary(state).includes("$00.00"));
 });
 
-test("header switches to cancellation and confirmation uses the green action", () => {
+test("history header offers both workflow tabs and confirmation uses the green action", () => {
   const Header = require("../app/header.tsx").default;
-  const renderHeader = (active) => renderToStaticMarkup(React.createElement(Header, {active:"order", orderAction:{active,disabled:false,onClick(){}}}));
-  const initial = renderHeader(false);
-  assert.ok(initial.indexOf("Historial") < initial.indexOf("Punto Sencillo"));
-  assert.ok(initial.indexOf("Punto Sencillo") < initial.indexOf("Nueva orden"));
-  const active = renderHeader(true);
-  assert.ok(active.includes("cancel-order-action") && active.includes("Cancelar orden"));
+  const markup = renderToStaticMarkup(React.createElement(Header, {active:"history"}));
+  assert.ok(!markup.includes("Nueva orden"));
+  assert.match(markup, /href="\/orders">Productos<\/a>/);
+  assert.match(markup, /href="\/orders\/review">Resumen<\/a>/);
+  assert.ok(!markup.includes("Cancelar orden"));
   const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "simpleProduct-1");
   assert.ok(summary(state).includes("confirm-order-action"));
 });
@@ -205,11 +204,11 @@ test("closing the variant modal preserves products, category and existing order 
   assert.equal(total(state.items),50);
 });
 
-test("editor displays total, product count and review action; detailed review has confirmation but no empty-order action", () => {
+test("editor displays a compact total and count; summary tab has confirmation but no empty-order action", () => {
   const CheckoutTotal = require("../app/checkout-total.tsx").default;
   const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "review-simpleProduct");
   const markup = renderToStaticMarkup(React.createElement(CheckoutTotal, {items:state.items,disabled:false,review(){}}));
-  assert.match(markup, /Revisar orden/);
+  assert.ok(!markup.includes("Revisar orden"));
   assert.ok(markup.includes("$0.50"));
   assert.match(markup, /1 producto</);
   assert.ok(!markup.includes("Confirmar orden"));
@@ -304,4 +303,49 @@ test("destructive actions use an accessible in-app confirmation dialog with sepa
     assert.ok(!/window\.(confirm|alert|prompt)\s*\(/.test(code));
     assert.ok(code.includes("<ActionConfirmPrompt"));
   }
+});
+test("new order ID survives review, back to editor and a save retry", () => {
+  const session = storage();
+  const draft = { items: [{ id: "one", name: "Cafe", quantity: 2, priceCents: 100 }], category: "Bebidas", creationId: crypto.randomUUID(), tableNumber: 4 };
+  writeReviewDraft(undefined, draft, session);
+  assert.deepEqual(readReviewDraft(undefined, session), draft);
+  const editorDraft = takeReviewDraft(undefined, session);
+  assert.equal(editorDraft.creationId, draft.creationId);
+  writeReviewDraft(undefined, editorDraft, session);
+  assert.equal(readReviewDraft(undefined, session).creationId, draft.creationId);
+  clearReviewDraft(undefined, session);
+  assert.equal(readReviewDraft(undefined, session), undefined);
+});
+
+test("workflow header has products and summary navigation without order cancellation", () => {
+  const Header = require("../app/header.tsx").default;
+  const markup = renderToStaticMarkup(React.createElement(Header, {
+    active: "order",
+    workflow: { selected: "summary", disabled: false, select() {} },
+  }));
+  assert.match(markup, /Productos<\/button>/);
+  assert.match(markup, /aria-current="page">Resumen<\/button>/);
+  assert.ok(!markup.includes("Cancelar orden"));
+  assert.ok(!markup.includes("Volver"));
+});
+
+test("confirmation displays the server-assigned order number and waits for it before saving", () => {
+  const Prompt = require("../app/order-confirm-prompt.tsx").default;
+  const props = { items: [{ id: "one", name: "Cafe", quantity: 1, priceCents: 100 }],
+    busy: false, editing: false, error: "", tableNumber: 2, selectTable() {}, cancel() {}, confirm() {} };
+  const markup = renderToStaticMarkup(React.createElement(Prompt, { ...props, orderNumber: 42, numberLoading: false }));
+  assert.match(markup, /<h2 id="order-confirm-title" class="order-confirm-number".*?<strong aria-busy="false">42<\/strong><\/h2>/);
+  assert.ok(markup.indexOf("order-confirm-total") < markup.indexOf("order-table-picker"));
+  assert.ok(!markup.includes("order-confirm-description"));
+  const promptSource = fs.readFileSync(require.resolve("../app/order-confirm-prompt.tsx"), "utf8");
+  assert.ok(promptSource.includes("onCancel={event => event.preventDefault()}"));
+  assert.ok(!promptSource.includes("event.target === event.currentTarget"));
+  assert.ok(!markup.includes("Confirmar orden?"));
+  assert.equal((markup.match(/class="order-table-button"/g) || []).length, 4);
+  assert.match(markup, /aria-label="Mesa 2" aria-pressed="true">2<\/button>/);
+  assert.match(markup, /aria-label="Mesa 4" aria-pressed="false">4<\/button>/);
+  const unselected = renderToStaticMarkup(React.createElement(Prompt, { ...props, tableNumber: undefined, orderNumber: 42, numberLoading: false }));
+  assert.match(unselected, /class="primary confirm-order-action" disabled=""/);
+  const pending = renderToStaticMarkup(React.createElement(Prompt, { ...props, orderNumber: null, numberLoading: true }));
+  assert.match(pending, /class="primary confirm-order-action" disabled=""/);
 });

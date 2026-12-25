@@ -34,7 +34,7 @@ export function initialCheckout(): CheckoutState {
 export function checkoutReducer(state: CheckoutState, action: CheckoutAction): CheckoutState {
   switch (action.type) {
     case "load":
-      return action.editing || action.active ? { ...initialCheckout(), step: 2, items: action.items, category: action.category ?? "" } : { ...initialCheckout(), notice: action.notice ?? "" };
+      return action.editing || action.active ? { ...initialCheckout(), step: 2, items: action.items, category: action.category ?? "" } : { ...initialCheckout(), category: action.category ?? "", notice: action.notice ?? "" };
     case "begin":
       return state.step === 2 ? state : { ...initialCheckout(), step: 2, category: state.category };
     case "cancelOrder":

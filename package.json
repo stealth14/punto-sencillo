@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/checkout-cycle.test.cjs tests/pwa.test.cjs"
+    "test": "node --test tests/checkout-cycle.test.cjs tests/pwa.test.cjs tests/order-store.test.cjs"
   },
   "dependencies": {
     "next": "16.3.1",

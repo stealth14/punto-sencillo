@@ -15,7 +15,12 @@ export type OrderItem = Omit<Item, "variants" | "variantLabel"> & {
   variantId?: string;
   variantName?: string;
 };
-export type Order = { id: string; createdAt: string; items: OrderItem[] };
+export const TABLE_NUMBERS = [1, 2, 3, 4] as const;
+export type TableNumber = (typeof TABLE_NUMBERS)[number];
+export function validTableNumber(value: unknown): value is TableNumber {
+  return TABLE_NUMBERS.some(number => number === value);
+}
+export type Order = { id: string; number: number; createdAt: string; items: OrderItem[]; tableNumber?: TableNumber };
 
 export function productCategory(item: Item) {
   return item.category || "Otros";

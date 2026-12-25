@@ -4,3 +4,5 @@ the app must work primarily locally and sync to remote when possible
 improve the feedback of the order creation
 management of tables
 list of delivered / non delivered items
+order paid / not paid button
+order table selector

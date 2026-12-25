@@ -1,6 +1,6 @@
-import { type OrderItem, validItem } from "./models";
+import { type OrderItem, type TableNumber, validItem, validTableNumber } from "./models";
 
-export type ReviewDraft = { items: OrderItem[]; category: string };
+export type ReviewDraft = { items: OrderItem[]; category: string; active?: boolean; creationId?: string; tableNumber?: TableNumber };
 const reviewDrafts = new Map<string, ReviewDraft>();
 const reviewKey = (id?: string) => `order-review:${id ? "edit:" + id : "new"}`;
 
@@ -12,7 +12,7 @@ export function readReviewDraft(id?: string, storage?: Storage): ReviewDraft | u
     const raw = (storage ?? window.sessionStorage).getItem(key);
     if (raw) {
       const value = JSON.parse(raw);
-      if (value && typeof value.category === "string" && Array.isArray(value.items) && value.items.every(validItem)) return value;
+      if (value && typeof value.category === "string" && Array.isArray(value.items) && value.items.every(validItem) && (value.tableNumber === undefined || validTableNumber(value.tableNumber))) return value;
     }
   } catch { /* Fall back to the in-memory draft. */ }
   return storage ? undefined : reviewDrafts.get(key);

@@ -53,3 +53,11 @@ This is an online-first POS: the service worker displays a connection error for 
 Change the global `--font-scale` parameter at the top of `app/globals.css`. The baseline is `1` (100%); the current value is `1.08` (108%); for example, `1.1` increases all app typography by 10%. Font sizes use rem units and adapt with the global scale. App labels are uppercase through CSS, without modifying product names or entered values in storage.
 
 Use "--letter-spacing" for general uppercase text, "--label-letter-spacing" for action labels, and "--text-line-height" for default line height. Numeric totals and prices retain normal spacing.
+
+## Order storage
+
+Local development and self-hosted Node.js use the project-root `orders.json`. A writable file can be selected with the server-only `ORDERS_FILE` environment variable. In Vercel, orders are temporarily stored in `/tmp/punto-sencillo/orders.json` rather than the read-only deployment bundle.
+
+The API reads the current file without caching. Writes are serialized and use atomic replacement, and a new checkout keeps a stable order ID when retrying the save. Corrupt files are not silently overwritten. Vercel's temporary directory is private to the running function instance and can be cleared; it is **not** durable or shared storage. A database is still necessary before accepting real sales.
+
+Order numbering: the JSON file now contains an object with lastOrderNumber and orders. Legacy arrays are numbered oldest to newest on read and migrated on the next write. The preview does not consume a number; confirmation checks that it still matches the next number. Editing and deletion never change or reuse assigned numbers.

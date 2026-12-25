@@ -552,3 +552,157 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .primary.destructive-confirm-action:hover:not(:disabled) { background:#ac2938; color:white }
 .action-confirm-dialog .order-confirm-actions>button { height:auto; min-height:48px; padding:10px 8px; overflow-wrap:anywhere }
 .action-confirm-dialog .order-confirm-content h2 { overflow-wrap:anywhere }
+/* Products and summary are the two cashier workflow destinations. */
+.main-header .workflow-navigation-bar { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px }
+.workflow-left { display:flex; gap:6px; align-items:center; min-width:0; justify-self:start }
+.workflow-cancel { width:42px; height:42px; flex-shrink:0; padding:0 }
+.workflow-tabs { display:flex; align-items:center; justify-self:end; min-width:0; background:#f1f4f9; border:1px solid var(--border); padding:3px; gap:3px; border-radius:11px }
+.workflow-tab { border-radius:8px; min-height:40px; padding:6px 13px; color:var(--muted); font-size:.875rem; font-weight:650; white-space:nowrap; touch-action:manipulation }
+.workflow-tab[aria-current=page] { background:white; color:var(--blue); box-shadow:0 1px 4px #16213819 }
+.workflow-tab:focus-visible { outline:2px solid var(--blue); outline-offset:-2px }
+.order-confirm-number { display:flex; align-items:center; justify-content:space-between; padding:12px 0; margin-top:8px; font-weight:650 }
+.order-confirm-number strong { font-size:1.5rem; font-variant-numeric:tabular-nums; letter-spacing:0; color:var(--blue) }
+.history-order-number { display:block; color:var(--blue); font-size:.8125rem; margin-bottom:4px; font-weight:700 }
+@media(max-width:840px) {
+  .main-header .workflow-navigation-bar { grid-template-columns:auto minmax(0,1fr) auto; padding:0 8px; gap:6px }
+  .workflow-navigation-bar .header-wordmark,.workflow-left .header-nav-link span { display:none }
+  .workflow-left .header-nav-link { display:inline-flex; width:40px; min-width:40px; height:40px; min-height:40px; padding:0 }
+  .workflow-left .header-nav-link svg { width:21px; height:21px }
+  .workflow-navigation-bar .header-brand .mark { width:28px; height:28px }
+  .workflow-tabs { gap:2px; padding:2px }
+  .workflow-tab { font-size:.75rem; min-height:40px; padding:6px 8px }
+}
+@media(max-width:350px) {
+  .main-header .workflow-navigation-bar { gap:4px; padding:0 5px }
+  .workflow-left { gap:3px }
+  .workflow-left .header-nav-link { width:36px; min-width:36px }
+  .workflow-tab { padding-inline:6px; font-size:.70rem }
+}
+/* Cashier table picker: four large, single-selection touch targets. */
+.order-table-picker { border:0; padding:0; margin:16px 0 0; min-width:0 }
+.order-table-picker legend { font-size:.875rem; font-weight:650; margin-bottom:8px }
+.order-table-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.order-table-button { min-height:64px; font-size:1.625rem; font-variant-numeric:tabular-nums; letter-spacing:0; background:#f6f8fc; border:1px solid var(--border); border-radius:10px; font-weight:650; color:var(--ink); padding:8px; touch-action:manipulation }
+.order-table-button:hover:not(:disabled) { border-color:var(--blue); color:var(--blue) }
+.order-table-button[aria-pressed=true] { background:var(--blue); color:white; border-color:var(--blue); box-shadow:0 2px 5px #3059ed30 }
+.order-table-button[aria-pressed=true]:hover:not(:disabled) { color:white }
+.order-table-button:focus-visible { outline:2px solid var(--blue); outline-offset:2px }
+.order-table-picker:disabled .order-table-button { opacity:.65; cursor:default }
+
+/* The order number is the confirmation title, with the total above the table grid. */
+.order-confirm-content .order-confirm-number { margin-top:0; padding-top:0; }
+.order-confirm-content .order-confirm-total { margin:12px 0 8px; }
+
+/* Near-full-screen checkout confirmation, with a stretching 2x2 table grid. */
+.checkout-confirm-dialog {
+  inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  width:min(960px,calc(100vw - var(--safe-left) - var(--safe-right) - 12px));
+  max-width:none;
+  height:min(900px,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12px));
+  max-height:none;
+  border-radius:14px;
+  overscroll-behavior:contain;
+}
+.checkout-confirm-dialog .order-confirm-content {
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height: min(480px, 100%);
+  padding:clamp(12px,2.5vmin,28px);
+  gap:clamp(8px,1.5vmin,16px);
+}
+.checkout-confirm-dialog .order-confirm-number {
+  font-size:clamp(1.5rem,4.5vmin,2.6rem);
+  flex-shrink:0;
+  padding:0;
+  margin:0;
+  line-height:1.15;
+  gap:8px;
+}
+.checkout-confirm-dialog .order-confirm-number strong {
+  font-size:clamp(2.2rem,7vmin,4rem);
+  overflow-wrap:anywhere;
+  text-align:right;
+  min-width:0;
+}
+.checkout-confirm-dialog .order-confirm-number strong[aria-busy=true] {
+  font-size:clamp(.875rem,3vmin,1.3rem);
+}
+.checkout-confirm-dialog .order-confirm-total {
+  flex-shrink:0;
+  padding:clamp(8px,1.8vmin,20px) clamp(12px,2.5vmin,24px);
+  margin:0;
+  gap:8px;
+  font-size:clamp(1.25rem,4vmin,2rem);
+  line-height:1.15;
+}
+.checkout-confirm-dialog .order-confirm-total strong {
+  font-size:clamp(2.1rem,7vmin,3.8rem);
+  overflow-wrap:anywhere;
+  min-width:0;
+  text-align:right;
+}
+.checkout-confirm-dialog .order-table-picker {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  margin:0;
+}
+.checkout-confirm-dialog .order-table-picker legend {
+  font-size:clamp(1.1rem,3.5vmin,1.75rem);
+  margin-bottom:clamp(6px,1.2vmin,12px);
+}
+.checkout-confirm-dialog .order-table-grid {
+  flex:1;
+  grid-template-rows:repeat(2,minmax(68px,1fr));
+  gap:clamp(8px,1.6vmin,16px);
+  min-height:0;
+}
+.checkout-confirm-dialog .order-table-button {
+  min-height:68px;
+  height:100%;
+  padding:4px;
+  font-size:clamp(3rem,min(17vw,14dvh),7rem);
+  line-height:1;
+  border-radius:14px;
+}
+.checkout-confirm-dialog .order-confirm-actions {
+  flex-shrink:0;
+  margin-top:0;
+  gap:clamp(8px,1.6vmin,16px);
+}
+.checkout-confirm-dialog .order-confirm-actions > button {
+  width:100%;
+  min-width:0;
+  height:auto;
+  min-height:clamp(58px,9dvh,88px);
+  font-size:clamp(1.05rem,3.7vmin,1.75rem);
+  padding:8px;
+  overflow-wrap:anywhere;
+}
+.checkout-confirm-dialog .order-confirm-actions svg { flex-shrink:0 }
+.checkout-confirm-dialog [role=alert] { flex-shrink:0; margin:0; }
+/* Short landscape displays can fit all four tables in one row. */
+@media (orientation:landscape) and (max-height:500px) {
+  .checkout-confirm-dialog .order-confirm-content { min-height:0; padding:8px; gap:6px }
+  .checkout-confirm-dialog .order-confirm-number { font-size:1.25rem }
+  .checkout-confirm-dialog .order-confirm-number strong { font-size:1.8rem }
+  .checkout-confirm-dialog .order-confirm-total { padding:6px 12px; font-size:1.05rem }
+  .checkout-confirm-dialog .order-confirm-total strong { font-size:1.6rem }
+  .checkout-confirm-dialog .order-table-picker legend { font-size:1rem; margin-bottom:4px }
+  .checkout-confirm-dialog .order-table-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:minmax(60px,1fr) }
+  .checkout-confirm-dialog .order-table-button { font-size:clamp(2.5rem,14dvh,4rem); min-height:60px }
+  .checkout-confirm-dialog .order-confirm-actions > button { min-height:44px }
+}
+@media (max-width:360px) {
+  .checkout-confirm-dialog .order-confirm-actions svg { display:none }
+}
+/* Make the unavailable confirmation action visually distinct from the enabled green button. */
+.checkout-confirm-dialog .confirm-order-action:disabled {
+  background:#e6eaf0;
+  color:#677388;
+  opacity:1;
+  box-shadow:none;
+  cursor:not-allowed;
+}
