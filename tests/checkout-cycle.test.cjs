@@ -199,12 +199,13 @@ test("closing the variant modal preserves products, category and existing order 
   assert.equal(total(state.items),50);
 });
 
-test("editor displays only a total and review action; detailed review has confirmation but no empty-order action", () => {
+test("editor displays total, product count and review action; detailed review has confirmation but no empty-order action", () => {
   const CheckoutTotal = require("../app/checkout-total.tsx").default;
   const state = pick(reduce(initialCheckout(), {type:"begin"}), coffee, "review-coffee");
   const markup = renderToStaticMarkup(React.createElement(CheckoutTotal, {items:state.items,disabled:false,review(){}}));
   assert.match(markup, /Revisar orden/);
   assert.ok(markup.includes("$0.50"));
+  assert.match(markup, /1 producto</);
   assert.ok(!markup.includes("Confirmar orden"));
   assert.ok(!markup.includes(coffee.name));
   const review = summary(state);
@@ -228,4 +229,14 @@ test("review drafts persist separately for new and existing orders and restore t
   clearReviewDraft(undefined,store);
   assert.equal(readReviewDraft(undefined,store),undefined);
   assert.ok(readReviewDraft("existing-order",store));
+});
+
+test("compact summary counts all units, not just distinct product lines, and resets to zero", () => {
+  const CheckoutTotal = require("../app/checkout-total.tsx").default;
+  const render = items => renderToStaticMarkup(React.createElement(CheckoutTotal, {items,disabled:false,review(){}}));
+  const items = [{id:"one",name:"Café",priceCents:50,quantity:3},{id:"two",name:"Empanada",priceCents:100,quantity:2}];
+  assert.match(render(items), /5 productos</);
+  assert.match(render(items), /\$3\.50/);
+  assert.match(render([]), /0 productos</);
+  assert.match(render([]), /\$00\.00/);
 });
