@@ -549,7 +549,8 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .primary.destructive-confirm-action { background:#c83b49; color:white; box-shadow:0 3px 7px #c83b4922 }
 .primary.destructive-confirm-action:hover:not(:disabled) { background:#ac2938; color:white }
 .action-confirm-dialog .order-confirm-actions>button { height:auto; min-height:48px; padding:10px 8px; overflow-wrap:anywhere }
-.action-confirm-dialog .order-confirm-content h2 { overflow-wrap:anywhere }
+.action-confirm-dialog .order-confirm-content h2 { display:block; color:var(--ink); overflow-wrap:anywhere }
+.action-confirm-dialog .action-product-name { display:inline; color:var(--blue); font-weight:750; overflow-wrap:anywhere }
 /* Products and summary are the two cashier workflow destinations. */
 .main-header .workflow-navigation-bar { --workflow-tab-width:132px; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:12px }
 .main-header .workflow-navigation-bar .header-brand { justify-self:center }
@@ -558,8 +559,6 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .workflow-tab { flex:0 0 var(--workflow-tab-width); width:var(--workflow-tab-width); min-width:0; border-radius:8px; min-height:40px; padding:6px 13px; color:var(--muted); font-size:.875rem; font-weight:650; white-space:normal; overflow-wrap:anywhere; text-align:center; touch-action:manipulation }
 .workflow-tab[aria-current=page] { background:white; color:var(--blue); box-shadow:0 1px 4px #16213819 }
 .workflow-tab:focus-visible { outline:2px solid var(--blue); outline-offset:-2px }
-.order-confirm-number { display:flex; align-items:center; justify-content:space-between; padding:12px 0; margin-top:8px; font-weight:650 }
-.order-confirm-number strong { font-size:1.5rem; font-variant-numeric:tabular-nums; letter-spacing:0; color:var(--blue) }
 .history-order-number { display:block; color:var(--blue); font-size:.8125rem; margin-bottom:4px; font-weight:700 }
 @media(max-width:840px) {
   .main-header .workflow-navigation-bar { --workflow-tab-width:min(132px,calc((100vw - var(--safe-left) - var(--safe-right) - 72px)/3)); height:calc(var(--touch-tab-height) + 14px); grid-template-columns:auto minmax(0,1fr) auto; padding:0 8px; gap:6px }
@@ -583,8 +582,7 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 .order-table-button:focus-visible { outline:2px solid var(--blue); outline-offset:2px }
 .order-table-picker:disabled .order-table-button { opacity:.65; cursor:default }
 
-/* The order number is the confirmation title, with the total above the table grid. */
-.order-confirm-content .order-confirm-number { margin-top:0; padding-top:0; }
+/* Keep the total above the table grid. */
 .order-confirm-content .order-confirm-total { margin:12px 0 8px; }
 
 /* Near-full-screen checkout confirmation, with a stretching 2x2 table grid. */
@@ -604,23 +602,6 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
   min-height: min(480px, 100%);
   padding:clamp(12px,2.5vmin,28px);
   gap:clamp(8px,1.5vmin,16px);
-}
-.checkout-confirm-dialog .order-confirm-number {
-  font-size:clamp(1.5rem,4.5vmin,2.6rem);
-  flex-shrink:0;
-  padding:0;
-  margin:0;
-  line-height:1.15;
-  gap:8px;
-}
-.checkout-confirm-dialog .order-confirm-number strong {
-  font-size:clamp(2.2rem,7vmin,4rem);
-  overflow-wrap:anywhere;
-  text-align:right;
-  min-width:0;
-}
-.checkout-confirm-dialog .order-confirm-number strong[aria-busy=true] {
-  font-size:clamp(.875rem,3vmin,1.3rem);
 }
 .checkout-confirm-dialog .order-confirm-total {
   flex-shrink:0;
@@ -680,8 +661,6 @@ input::placeholder,textarea::placeholder { letter-spacing:var(--label-letter-spa
 /* Short landscape displays can fit all four tables in one row. */
 @media (orientation:landscape) and (max-height:500px) {
   .checkout-confirm-dialog .order-confirm-content { min-height:0; padding:8px; gap:6px }
-  .checkout-confirm-dialog .order-confirm-number { font-size:1.25rem }
-  .checkout-confirm-dialog .order-confirm-number strong { font-size:1.8rem }
   .checkout-confirm-dialog .order-confirm-total { padding:6px 12px; font-size:1.05rem }
   .checkout-confirm-dialog .order-confirm-total strong { font-size:1.6rem }
   .checkout-confirm-dialog .order-table-picker legend { font-size:1rem; margin-bottom:4px }
@@ -768,11 +747,6 @@ body { height:100dvh; min-height:0; overflow:hidden }
 @media (orientation:landscape) and (max-height:500px) {
   .checkout-confirm-dialog .order-table-button { font-size:clamp(1.1rem,5.5vmin,2.3rem) }
 }
-/* Separate the order number from the total, rather than expanding the table area. */
-.checkout-confirm-dialog .order-confirm-total { margin-top:clamp(20px,4vmin,36px) }
-@media (orientation:landscape) and (max-height:500px) {
-  .checkout-confirm-dialog .order-confirm-total { margin-top:10px }
-}
 /* Provide a small vertical gap between category tabs and product buttons. */
 .checkout-product-panel .category-tab-strip { margin-bottom:16px }
 /* Minimal navbar without the bottom divider. */
@@ -782,17 +756,19 @@ body { height:100dvh; min-height:0; overflow:hidden }
 .history-order-row { padding:14px 0; min-width:0 }
 .history-order-row + .history-order-row { border-top:1px solid var(--border) }
 .history-order-heading { display:flex; justify-content:space-between; align-items:baseline; gap:10px; min-width:0 }
-.history-order-heading .history-order-number { margin:0; min-width:0 }
-.history-order-time { font-size:.8125rem; color:var(--muted); text-align:right; max-width:55%; overflow-wrap:anywhere; flex-shrink:1 }
+.history-order-heading .history-order-number { margin:0; min-width:0; font-size:1.125rem; font-variant-numeric:tabular-nums; font-weight:750 }
+.history-order-time { font-size:.875rem; color:var(--muted); text-align:right; max-width:55%; overflow-wrap:anywhere; flex-shrink:1 }
 .history-order-row .history-order-details { padding:6px 0 0; min-width:0 }
-.history-order-identity { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 8px; min-width:0 }
-.history-order-total { font-size:1rem; font-weight:750; color:#168557; flex-shrink:0; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:0 }
+.history-order-identity { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; min-width:0 }
+.history-order-total { font-size:1.25rem; font-weight:750; color:#168557; flex-shrink:0; min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; letter-spacing:0 }
 .history-order-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,auto); align-items:baseline; gap:8px }
 .history-order-time { max-width:100%; min-width:0; text-align:left }
 .history-order-heading > .history-order-total { text-align:right }
 @media(max-width:380px) {
   .history-order-heading { gap:5px }
-  .history-order-time,.history-order-heading .history-order-number { font-size:.75rem }
+  .history-order-time { font-size:.8125rem }
+  .history-order-heading .history-order-number { font-size:1.0625rem }
+  .history-order-total { font-size:1.125rem }
 }
 
 /* Flat order list: only individual rows and their separating lines. */
@@ -809,7 +785,8 @@ body { height:100dvh; min-height:0; overflow:hidden }
   display:block;
   width:100%;
   text-align:left;
-  padding:14px max(12px,calc((100% - 1150px)/2));
+  min-height:94px;
+  padding:26px max(12px,calc((100% - 1150px)/2));
   color:var(--ink);
   cursor:pointer;
   touch-action:manipulation;
@@ -821,16 +798,16 @@ body { height:100dvh; min-height:0; overflow:hidden }
 .history-order-row.selected { background:var(--light); box-shadow:inset 3px 0 var(--blue) }
 .history-order-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding:0 max(12px,calc((100% - 1150px)/2)) 12px }
 .history-order-actions > a,.history-order-actions > button {
-  min-height:44px;
-  min-width:105px;
-  padding:8px 14px;
+  min-height:52px;
+  min-width:120px;
+  padding:10px 16px;
   border-radius:9px;
   border:0;
   color:white;
-  font-size:.875rem;
+  font-size:1rem;
   font-weight:650;
 }
-.history-order-actions svg { width:18px; height:18px; flex-shrink:0 }
+.history-order-actions svg { width:20px; height:20px; flex-shrink:0 }
 .history-order-actions > .history-edit-action { background:#fde68a; color:var(--edit-ink) }
 .history-order-actions > .history-edit-action:hover { background:#fcd34d; color:var(--edit-ink) }
 
@@ -890,7 +867,9 @@ body { height:100dvh; min-height:0; overflow:hidden }
 .summary-item.crossed-out .summary-item-name,
 .summary-item.crossed-out .summary-item-name .summary-variant,
 .summary-item.crossed-out .tap-counter strong,
-.summary-item.crossed-out .summary-line-total { color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px }
+.summary-item.crossed-out .summary-line-total { color:var(--muted) }
+.summary-item.crossed-out .summary-unit-price,
+.summary-item.crossed-out .summary-line-total { text-decoration:line-through; text-decoration-thickness:2px }
 @container (max-width:420px) {
   .editing-summary .summary-item { grid-template-columns:minmax(132px,1fr) minmax(0,max-content) var(--summary-action-width) }
 }

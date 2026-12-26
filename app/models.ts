@@ -31,6 +31,15 @@ export function total(items: OrderItem[]) {
   return items.reduce((sum, item) => sum + (item.crossedOut ? 0 : item.quantity * item.priceCents), 0);
 }
 
+export function hasOrderItemChanges(original: OrderItem[], draft: OrderItem[]) {
+  if (original.length !== draft.length) return true;
+  const originalById = new Map(original.map(item => [item.id, item]));
+  return draft.some(item => {
+    const saved = originalById.get(item.id);
+    return !saved || saved.quantity !== item.quantity || !!saved.crossedOut !== !!item.crossedOut;
+  });
+}
+
 export function money(cents: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 }

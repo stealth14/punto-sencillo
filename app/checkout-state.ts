@@ -61,7 +61,8 @@ export function checkoutReducer(state: CheckoutState, action: CheckoutAction): C
       } else if (action.variant || action.product.variants?.length) return state;
       const items = addOrderItem(state.items, action.product, action.variant, action.lineId);
       const added = items.find(item => !state.items.some(previous => previous.id === item.id && previous.quantity === item.quantity));
-      return { ...state, items, picker: { type: "products" }, lastAddedItemId: added?.id };
+      // Keep the most recently added product at the top of the new-order summary.
+      return { ...state, items: added ? [added, ...items.filter(item => item.id !== added.id)] : items, picker: { type: "products" }, lastAddedItemId: added?.id };
     }
     case "adjust":
       return { ...state, lastAddedItemId: undefined, items: state.items.map(item => item.id === action.id && !item.crossedOut

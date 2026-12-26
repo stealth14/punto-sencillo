@@ -1,575 +1,66 @@
 {
   "orders": [
     {
-      "id": "6d6c95a2-a1f1-4973-aded-c867f49bd80b",
-      "number": 18,
-      "createdAt": "2026-12-26T02:57:03.355Z",
+      "id": "370cab98-2af9-458a-8525-86cc93c37be8",
+      "number": 4,
+      "createdAt": "2026-12-26T04:11:32.459Z",
       "items": [
         {
-          "id": "36b19f7d-6389-4106-92ca-284cc2746896",
-          "name": "Segundo de almuerzo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo",
-          "crossedOut": true
-        },
-        {
-          "id": "5cc7f709-c9ab-4157-bbde-94cc09d7ce25",
-          "name": "Empanada de viento",
-          "quantity": 1,
-          "priceCents": 50,
-          "productId": "empanada-de-viento"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "5f416a44-d192-4fa6-aba5-fe6f8acb552e",
-      "number": 17,
-      "createdAt": "2026-12-26T02:55:48.495Z",
-      "items": [
-        {
-          "id": "82400217-d1fc-4653-9442-392e3456226b",
-          "name": "Chocolate",
-          "quantity": 1,
-          "priceCents": 100,
-          "productId": "leche-con-chocolate",
-          "variantId": "leche",
-          "variantName": "Leche"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "4ec4dd18-a669-434c-baf2-d3115b283531",
-      "number": 16,
-      "createdAt": "2026-12-26T02:53:37.004Z",
-      "items": [
-        {
-          "id": "f707ec63-8e54-47f6-bedb-e134b52fcf10",
-          "name": "Sopa de almuerzo",
-          "quantity": 4,
-          "priceCents": 125,
-          "productId": "solo-sopa"
-        },
-        {
-          "id": "9806ae2b-3e4f-4ef3-9acc-b6d36add1eb7",
-          "name": "Segundo de almuerzo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "44423d60-adc9-489f-a126-5acf9053135a",
-      "number": 15,
-      "createdAt": "2026-12-26T01:09:05.584Z",
-      "items": [
-        {
-          "id": "7710cafd-50ac-4a07-b39e-76f461ac6474",
-          "name": "Seco de carne",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "seco-de-carne",
-          "crossedOut": false
-        },
-        {
-          "id": "d0d4b704-02fd-4554-ba26-e9d8790ca2c7",
-          "name": "Seco de pollo",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "seco-de-pollo"
-        }
-      ],
-      "tableNumber": 1
-    },
-    {
-      "id": "dc706e4d-5bd3-4a49-9ffa-6b378981c3ec",
-      "number": 14,
-      "createdAt": "2026-12-25T22:22:57.991Z",
-      "items": [
-        {
-          "id": "3d7d6bbe-0d9b-4bce-adce-60c7f8915c15",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "7f0b16c1-a3f6-4681-98a4-92a6c75181df",
-      "number": 13,
-      "createdAt": "2026-12-25T22:19:20.371Z",
-      "items": [
-        {
-          "id": "7b68344d-4f19-4201-abca-3e1e069fb67f",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "4089dd0e-0317-4fcb-bc37-ffd87e8c4990",
-      "number": 12,
-      "createdAt": "2026-12-25T22:16:31.723Z",
-      "items": [
-        {
-          "id": "95544c0a-5306-4ec2-a9bb-8b492c03da21",
-          "name": "Fuze tea",
-          "quantity": 1,
-          "priceCents": 75,
-          "productId": "fuze-tea"
-        },
-        {
-          "id": "b176baeb-98a7-4865-b30f-78aa71f3b4eb",
-          "name": "Gaseosa",
-          "quantity": 1,
-          "priceCents": 50,
-          "productId": "gaseosa"
-        },
-        {
-          "id": "28920f1b-0ab5-4afb-b942-3e1029aa1439",
-          "name": "Guatita",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "guatita"
-        },
-        {
-          "id": "e52ec50d-ede8-4d8a-a610-9c1344080792",
-          "name": "Seco de carne",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "seco-de-carne"
-        },
-        {
-          "id": "931b2110-0da5-4742-98e4-c921d2431ab8",
-          "name": "Seco de pollo",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "seco-de-pollo"
-        },
-        {
-          "id": "afb19441-8997-4fd4-993f-19322281165f",
-          "name": "Tigrillo",
-          "quantity": 1,
-          "priceCents": 375,
-          "productId": "tigrillo"
-        },
-        {
-          "id": "b9c8fe5f-b1ae-495a-8f2d-53ce0e14e76e",
-          "name": "Completo",
-          "quantity": 1,
-          "priceCents": 350,
-          "productId": "completo"
-        },
-        {
-          "id": "0c781697-9879-4be2-846a-80ada43d709a",
-          "name": "Humita",
+          "id": "1b246d76-eacb-49bc-85fd-18e529633c0d",
+          "name": "Bolón",
           "quantity": 1,
           "priceCents": 125,
-          "productId": "humita"
-        }
-      ],
-      "tableNumber": 4
-    },
-    {
-      "id": "b4e6a360-d2ca-490d-a8c6-1d75846498be",
-      "number": 11,
-      "createdAt": "2026-12-25T21:54:55.235Z",
-      "items": [
+          "productId": "bolon",
+          "variantId": "chicharron",
+          "variantName": "Chicharrón"
+        },
         {
-          "id": "553d25be-13a9-4509-b627-2dc445317671",
-          "name": "Solo sopa",
+          "id": "3cd4063b-5c6e-407e-9c8f-5e76638b5c0f",
+          "name": "Bolón",
           "quantity": 1,
           "priceCents": 125,
-          "productId": "solo-sopa"
-        },
-        {
-          "id": "7575ed62-c34c-4a6f-9eea-5f71d651e1e1",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        },
-        {
-          "id": "6847e791-f781-47cf-bb11-7ef8f8e38a40",
-          "name": "Almuerzo del día",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "almuerzo-del-dia"
-        },
-        {
-          "id": "ab6cac3a-8cff-4bd5-a143-f2a846766b08",
-          "name": "Morocho",
-          "quantity": 1,
-          "priceCents": 100,
-          "productId": "morocho"
-        },
-        {
-          "id": "3ba0e489-d0ab-402e-b4f5-4280a416c67b",
-          "name": "Chocolate",
-          "quantity": 1,
-          "priceCents": 100,
-          "productId": "leche-con-chocolate",
-          "variantId": "leche",
-          "variantName": "Leche"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "c63ecf87-b517-475a-8b6d-0073f5e3a24a",
-      "number": 10,
-      "createdAt": "2026-12-25T21:48:16.411Z",
-      "items": [
-        {
-          "id": "df1c04ac-e71a-4713-b254-eb4dab024d13",
-          "name": "Solo segundo mas jugo",
-          "quantity": 2,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        },
-        {
-          "id": "ca1f7aa6-d566-4bc8-a78a-57a9f5c97cf2",
-          "name": "Solo sopa",
-          "quantity": 3,
-          "priceCents": 125,
-          "productId": "solo-sopa"
-        },
-        {
-          "id": "131ad23c-db99-4b15-b2f8-880b6bed8fd9",
-          "name": "Almuerzo del día",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "almuerzo-del-dia"
-        },
-        {
-          "id": "806241bf-c513-4340-a223-d368b7bc23d0",
-          "name": "Continental",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "continental"
-        },
-        {
-          "id": "37cf174a-833d-4339-a127-7264d26f17b1",
-          "name": "Tigrillo",
-          "quantity": 1,
-          "priceCents": 375,
-          "productId": "tigrillo"
-        },
-        {
-          "id": "acc89dbe-ee8f-43e2-8fa8-ec4aeb8de486",
-          "name": "Completo",
-          "quantity": 1,
-          "priceCents": 350,
-          "productId": "completo"
-        },
-        {
-          "id": "da795ba4-6c6e-4b3d-96a3-8ec7037e075d",
-          "name": "Combo bolón",
-          "quantity": 1,
-          "priceCents": 275,
-          "productId": "combo-bolon",
+          "productId": "bolon",
           "variantId": "queso",
           "variantName": "Queso"
         },
         {
-          "id": "6214ef22-e10a-447b-9566-66c3211a6f3b",
-          "name": "Seco de pollo",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "seco-de-pollo"
-        },
-        {
-          "id": "6ed2bf4d-8717-4649-8a52-619065998f6e",
-          "name": "Seco de carne",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "seco-de-carne"
-        },
-        {
-          "id": "44bd4c17-9ffe-46ba-845d-d33563f2cf38",
-          "name": "Guatita",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "guatita"
-        },
-        {
-          "id": "898a7093-c849-4b83-a7dc-0240da33d7ec",
-          "name": "Humita",
-          "quantity": 2,
-          "priceCents": 125,
-          "productId": "humita"
-        },
-        {
-          "id": "4d112c44-2349-42d4-a74e-a97470bcb7b5",
-          "name": "Huevo frito",
-          "quantity": 1,
-          "priceCents": 30,
-          "productId": "huevo-frito"
-        },
-        {
-          "id": "dc46f9ff-eb65-4ba3-a902-7ce8b45e12d7",
-          "name": "Empanada de viento",
-          "quantity": 1,
-          "priceCents": 50,
-          "productId": "empanada-de-viento"
-        },
-        {
-          "id": "4411b9d6-3752-4daa-988e-b23fc1547d19",
-          "name": "Porción jugo de carne",
-          "quantity": 1,
-          "priceCents": 75,
-          "productId": "porcion-jugo-de-carne"
-        },
-        {
-          "id": "0ae7e9fd-29a1-434d-9683-1b4222c8c99f",
-          "name": "Sanduche",
-          "quantity": 1,
-          "priceCents": 125,
-          "productId": "sanduche"
-        },
-        {
-          "id": "071ecee1-ff4e-4ac5-8272-c73617031bf1",
-          "name": "Empanada de verde",
-          "quantity": 1,
-          "priceCents": 100,
-          "productId": "empanada-de-verde",
-          "variantId": "pollo",
-          "variantName": "Pollo"
-        },
-        {
-          "id": "58a40b80-4c08-4b1e-9cee-489be7590177",
+          "id": "37840556-c93d-46e7-860d-00367ccaeea4",
           "name": "Tamal",
           "quantity": 1,
           "priceCents": 150,
           "productId": "tamal"
         },
         {
-          "id": "8f2cd372-fe7e-411d-b2b2-e6edebb36142",
-          "name": "Tarrina",
-          "quantity": 1,
-          "priceCents": 25,
-          "productId": "tarrina"
-        },
-        {
-          "id": "e904fe8c-6dbd-4cef-9fc6-2c39c84b64db",
-          "name": "Café",
+          "id": "73fb721b-2dbb-40df-86e5-ee7728765cc1",
+          "name": "Empanada de viento",
           "quantity": 1,
           "priceCents": 50,
-          "productId": "cafe",
-          "variantId": "agua",
-          "variantName": "En agua"
+          "productId": "empanada-de-viento"
         },
         {
-          "id": "1e962698-9c0c-45a5-9b31-bbade685dd7a",
-          "name": "Fuze tea",
-          "quantity": 1,
-          "priceCents": 75,
-          "productId": "fuze-tea"
-        },
-        {
-          "id": "a9bf494e-14bb-44b9-80c4-23487baf4261",
-          "name": "Gaseosa",
-          "quantity": 1,
-          "priceCents": 50,
-          "productId": "gaseosa"
-        },
-        {
-          "id": "1643a597-7727-4382-a0ca-084496860c48",
-          "name": "Chocolate",
-          "quantity": 1,
-          "priceCents": 100,
-          "productId": "leche-con-chocolate",
-          "variantId": "leche",
-          "variantName": "Leche"
-        },
-        {
-          "id": "dfc6311d-3fd0-4b31-8f9f-e1739ab34426",
-          "name": "Morocho",
-          "quantity": 1,
-          "priceCents": 100,
-          "productId": "morocho"
-        }
-      ],
-      "tableNumber": 3
-    },
-    {
-      "id": "fc379b18-1140-43fa-9e25-6a674e769e56",
-      "number": 9,
-      "createdAt": "2026-12-25T21:33:23.282Z",
-      "items": [
-        {
-          "id": "2c0327c9-fdc1-4778-b0cf-9d8fbbe1e850",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "e23a3a8e-e25d-41ae-87a4-1e0ae84e6860",
-      "number": 8,
-      "createdAt": "2026-12-25T21:32:46.639Z",
-      "items": [
-        {
-          "id": "917c0d5a-2012-43fe-8113-6125c54efaf4",
-          "name": "Solo sopa",
-          "quantity": 2,
-          "priceCents": 125,
-          "productId": "solo-sopa"
-        },
-        {
-          "id": "0171ef0b-2537-41f4-b08e-6066a6550026",
-          "name": "Solo segundo mas jugo",
-          "quantity": 2,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        },
-        {
-          "id": "3e04cdcb-27c0-4d69-bfd1-cbfd328ddad7",
-          "name": "Almuerzo del día",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "almuerzo-del-dia"
-        }
-      ],
-      "tableNumber": 4
-    },
-    {
-      "id": "f3e13349-e0b5-4924-a3e8-2a032085d4b3",
-      "number": 7,
-      "createdAt": "2026-12-25T21:30:03.619Z",
-      "items": [
-        {
-          "id": "62c4641a-bb86-4631-9860-92734be3965e",
-          "name": "Solo sopa",
+          "id": "33bebac0-a26f-48fc-aa50-5232277043e0",
+          "name": "Humita",
           "quantity": 1,
           "priceCents": 125,
-          "productId": "solo-sopa"
-        },
-        {
-          "id": "39a83d61-8788-47f1-96ca-04cf0d946408",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        },
-        {
-          "id": "ba20a354-21c2-4938-ba3c-cd64347739e7",
-          "name": "Almuerzo del día",
-          "quantity": 1,
-          "priceCents": 250,
-          "productId": "almuerzo-del-dia"
+          "productId": "humita"
         }
       ],
       "tableNumber": 2
     },
     {
-      "id": "e496417a-21a1-4968-95a6-e1d9608db7f2",
-      "number": 6,
-      "createdAt": "2026-12-25T21:29:33.574Z",
-      "items": [
-        {
-          "id": "1d4e77f6-266a-4d8d-9837-d852bcb268a8",
-          "name": "Solo sopa",
-          "quantity": 1,
-          "priceCents": 125,
-          "productId": "solo-sopa"
-        }
-      ],
-      "tableNumber": 3
-    },
-    {
-      "id": "62742642-e666-4943-aa97-36134b481032",
-      "number": 5,
-      "createdAt": "2026-12-25T21:28:15.523Z",
-      "items": [
-        {
-          "id": "850fe007-81e1-44ce-b268-4a3446cdc41d",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "dd343d6d-12ca-420a-8b6e-bbfee41906f9",
-      "number": 4,
-      "createdAt": "2026-12-25T21:27:40.539Z",
-      "items": [
-        {
-          "id": "e596f96e-011e-417f-ace4-e5006b13fec8",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 2
-    },
-    {
-      "id": "c723a396-0c5e-4e70-82b0-ce04edc49993",
+      "id": "b951da8c-49ae-4d8f-9152-0a2c5911e041",
       "number": 3,
-      "createdAt": "2026-12-25T21:26:42.748Z",
+      "createdAt": "2026-12-26T03:54:09.756Z",
       "items": [
         {
-          "id": "e8954bbb-3c35-4ff8-bc88-aeffe6fd0178",
-          "name": "Solo sopa",
-          "quantity": 1,
-          "priceCents": 125,
-          "productId": "solo-sopa"
-        }
-      ],
-      "tableNumber": 4
-    },
-    {
-      "id": "e37069c8-3490-4108-bf63-9c3cc5fe0804",
-      "number": 2,
-      "createdAt": "2026-12-25T21:23:09.136Z",
-      "items": [
-        {
-          "id": "a0a76146-ee50-4644-8a71-667567e82d21",
-          "name": "Solo sopa",
-          "quantity": 1,
-          "priceCents": 125,
-          "productId": "solo-sopa"
-        },
-        {
-          "id": "e2bad8bb-c5c5-445f-91ea-e7946aaa9833",
-          "name": "Solo segundo mas jugo",
-          "quantity": 1,
-          "priceCents": 200,
-          "productId": "solo-segundo-mas-jugo"
-        }
-      ],
-      "tableNumber": 1
-    },
-    {
-      "id": "6a36da18-be0e-44f3-bd9d-afab7022d5c4",
-      "number": 1,
-      "createdAt": "2026-12-25T21:22:09.749Z",
-      "items": [
-        {
-          "id": "6d558117-43ee-4701-b02c-3868f8960768",
+          "id": "83c17461-ce69-464b-9762-c914fc04ce0a",
           "name": "Seco de carne",
           "quantity": 1,
           "priceCents": 250,
           "productId": "seco-de-carne"
         },
         {
-          "id": "39107107-f541-40cc-98b0-da2f067fa8fb",
+          "id": "205ca9e6-7ae1-4ee6-8b4a-07dfc696475c",
           "name": "Guatita",
           "quantity": 1,
           "priceCents": 250,
@@ -577,7 +68,60 @@
         }
       ],
       "tableNumber": 2
+    },
+    {
+      "id": "117b5264-65c9-4a57-b7bc-4518d09e3d1d",
+      "number": 2,
+      "createdAt": "2026-12-26T03:53:28.357Z",
+      "items": [
+        {
+          "id": "d7c41a7c-8116-413e-a183-7652fef0eee4",
+          "name": "Sopa de almuerzo",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        },
+        {
+          "id": "d8c14919-a38d-40d9-8e2d-60c2685bb7e7",
+          "name": "Almuerzo",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "almuerzo-del-dia"
+        },
+        {
+          "id": "6d8429d0-7a12-46ad-919d-d56a235aab0c",
+          "name": "Segundo de almuerzo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "3dd5ceae-e88f-49ec-838f-a19973e42a49",
+      "number": 1,
+      "createdAt": "2026-12-26T03:44:10.459Z",
+      "items": [
+        {
+          "id": "968edc5e-8128-4dcf-a901-02a195abc23b",
+          "name": "Quimbolo",
+          "quantity": 1,
+          "priceCents": 125,
+          "productId": "quimbolo"
+        },
+        {
+          "id": "d1dca836-c71b-48a0-b145-d528839a9122",
+          "name": "Empanada de verde",
+          "quantity": 1,
+          "priceCents": 100,
+          "productId": "empanada-de-verde",
+          "variantId": "pollo",
+          "variantName": "Pollo"
+        }
+      ],
+      "tableNumber": 2
     }
   ],
-  "lastOrderNumber": 18
+  "lastOrderNumber": 4
 }

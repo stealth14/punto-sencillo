@@ -19,7 +19,7 @@ type SummaryProps = {
 export default function OrderSummary(props: SummaryProps & { confirm: () => void }) {
   const { items, busy, editable, editing, confirm } = props;
   return <><OrderSummaryItems {...props}/>
-    <CheckoutTotal items={items} action={<button type="button" className={"primary " + (editing ? "edit-order-action" : "confirm-order-action")} disabled={busy || !editable || !items.length} onClick={confirm}><Icon name={editing ? "edit" : "check"}/>{busy ? "Guardando…" : editing ? "Editar" : "Confirmar orden"}</button>}/>
+    <CheckoutTotal items={items} action={<button type="button" className={"primary " + (editing ? "edit-order-action" : "confirm-order-action")} disabled={busy || !editable || !items.length} onClick={confirm}><Icon name={editing ? "edit" : "check"}/>{busy ? "Guardando…" : editing ? "Editar" : "Crear orden"}</button>}/>
   </>;
 }
 
@@ -47,7 +47,7 @@ export function OrderSummaryItems({ items, busy, editable, editing, lockedItemId
                 <div className="summary-item-name">
                   <strong>{item.name}</strong>
                   {item.variantName && <small className="summary-variant">{item.variantName}</small>}
-                  <small>{money(item.priceCents)} / u.</small>
+                  <small className="summary-unit-price">{money(item.priceCents)} / u.</small>
                 </div>
                 <div className={"tap-counter" + (lockedItemIds?.has(item.id) ? " locked-quantity" : "")}>
                   {!lockedItemIds?.has(item.id) &&
@@ -65,7 +65,7 @@ export function OrderSummaryItems({ items, busy, editable, editing, lockedItemId
               </div>)}
             </div>}
           </section>
-            {pendingRemoval && <ActionConfirmPrompt title={`¿${actionLabel} producto?`} description={orderItemName(pendingRemoval)}
+            {pendingRemoval && <ActionConfirmPrompt title={<>¿{actionLabel} <strong className="action-product-name">{orderItemName(pendingRemoval)}</strong>?</>}
               confirmLabel={actionLabel} cancelLabel="Cancelar" busy={busy || !editable}
               cancel={() => setRemovalId(null)} confirm={() => {
                 if (busy || !editable) return;

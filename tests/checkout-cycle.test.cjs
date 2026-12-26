@@ -89,6 +89,21 @@ test("a fresh order starts empty without retaining pending orders", () => {
   assert.ok(summary(restored).includes("$00.00"));
 });
 
+test("new order summary puts the most recently added product first", () => {
+  let state = reduce(initialCheckout(), { type: "begin" });
+  state = pick(state, simpleProduct, "first");
+  state = pick(state, coffee, "second", coffee.variants[0]);
+  state = pick(state, empanada, "third", empanada.variants[0]);
+  assert.deepEqual(state.items.map(item => item.id), ["third", "second", "first"]);
+  state = pick(state, simpleProduct, "repeat");
+  assert.deepEqual(state.items.map(item => [item.id, item.quantity]), [["first", 2], ["third", 1], ["second", 1]]);
+  const markup = summary(state);
+  assert.ok(markup.indexOf('data-line-id="first"') < markup.indexOf('data-line-id="third"'));
+  assert.ok(markup.indexOf('data-line-id="third"') < markup.indexOf('data-line-id="second"'));
+  const restored = reduce(initialCheckout(), { type: "load", items: state.items, active:true, editing:false });
+  assert.deepEqual(restored.items, state.items);
+});
+
 test("unavailable session storage cannot interrupt the in-memory review handoff", () => {
   const state = pick(reduce(initialCheckout(), { type: "begin" }), simpleProduct, "simpleProduct-1");
   const draft = {items:state.items,category:"Bebidas"};
@@ -122,7 +137,7 @@ test("saved order lines can be crossed out and restored without losing their ori
   assert.equal(total(state.items), 50);
   state = reduce(state, { type: "toggleCrossout", id: "existing" });
   assert.equal(total(state.items), 100);
-  assert.equal(state.items[0].crossedOut, false);
+  assert.equal(state.items.find(item => item.id === "existing").crossedOut, false);
 });
 
 test("cancelling an active order resets the cycle without saving", () => {
@@ -138,10 +153,10 @@ test("cancelling an active order resets the cycle without saving", () => {
 test("history header offers both workflow tabs and confirmation uses the green action", () => {
   const Header = require("../app/header.tsx").default;
   const markup = renderToStaticMarkup(React.createElement(Header, {active:"history"}));
-  assert.ok(!markup.includes("Nueva orden"));
+  assert.ok(markup.includes("Nueva orden"));
   assert.match(markup, /class="workflow-tab" aria-current="page" href="\/history">Órdenes<\/a>/);
   assert.match(markup, /href="\/orders">Productos<\/a>/);
-  assert.match(markup, /href="\/orders\/review">Orden<\/a>/);
+  assert.match(markup, /href="\/orders\/review">Nueva orden<\/a>/);
   assert.ok(markup.indexOf("Órdenes</a>") < markup.indexOf("Productos</a>"));
   assert.ok(!markup.includes("Cancelar orden"));
   const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "simpleProduct-1");
@@ -157,7 +172,7 @@ test("editing uses a dedicated edit action while new orders retain confirmation"
   assert.match(markup, /class="primary edit-order-action"[^>]*>[\s\S]*?Editar<\/button>/);
   assert.ok(!markup.includes("Guardar cambios"));
   assert.ok(!markup.includes("confirm-order-action"));
-  assert.match(summary(state), /class="primary confirm-order-action"[^>]*>[\s\S]*?Confirmar orden<\/button>/);
+  assert.match(summary(state), /class="primary confirm-order-action"[^>]*>[\s\S]*?Crear orden<\/button>/);
 });
 
 test("catalog stays visible before starting and retains the selected category when an order begins", () => {
@@ -292,10 +307,10 @@ test("editor displays a compact total and count; summary tab has confirmation bu
   assert.ok(!markup.includes("Revisar orden"));
   assert.ok(markup.includes("$0.50"));
   assert.match(markup, /1 producto</);
-  assert.ok(!markup.includes("Confirmar orden"));
+  assert.ok(!markup.includes("Crear orden"));
   assert.ok(!markup.includes(simpleProduct.name));
   const review = summary(state);
-  assert.match(review, /Confirmar orden/);
+  assert.match(review, /Crear orden/);
   assert.match(markup, /class="checkout-total-bar"/);
   assert.match(review, /class="checkout-total-bar"/);
   assert.match(review, /class="checkout-total-side"><button/);
@@ -355,20 +370,19 @@ test("coffee offers water and milk variants with the correct independent prices"
   assert.equal(total(state.items),200);
 });
 
-test("chocolate has one milk variant at the original price", () => {
+test("chocolatada can be added directly without a preparation variant", () => {
   const chocolate = products.find(product => product.id === "leche-con-chocolate");
-  assert.equal(chocolate.name, "Chocolate");
+  assert.equal(chocolate.name, "Chocolatada");
   assert.equal(chocolate.category, "Bebidas");
-  assert.deepEqual(chocolate.variants, [{id:"leche",name:"Leche",priceCents:100}]);
+  assert.equal(chocolate.variants, undefined);
+  assert.equal(chocolate.variantLabel, undefined);
   const ProductTile = require("../app/product-tile.tsx").default;
   const tile = renderToStaticMarkup(React.createElement(ProductTile, {product:chocolate,items:[],busy:false,choose(){}}));
-  assert.match(tile, /1 opción</);
-  const VariantPicker = require("../app/variant-picker.tsx").default;
-  const modal = renderToStaticMarkup(React.createElement(VariantPicker, {product:chocolate,items:[],busy:false,choose(){},close(){}}));
-  assert.ok(modal.includes("Leche") && modal.includes("$1.00"));
-  const state = pick(reduce(initialCheckout(), {type:"begin"}), chocolate, "chocolate-milk", chocolate.variants[0]);
+  assert.match(tile, /aria-label="Agregar Chocolatada, \$1\.00"/);
+  assert.doesNotMatch(tile, /aria-label="Elegir/);
+  const state = pick(reduce(initialCheckout(), {type:"begin"}), chocolate, "chocolate-milk");
   assert.equal(total(state.items),100);
-  assert.equal(state.items[0].variantName,"Leche");
+  assert.equal(state.items[0].variantName,undefined);
 });
 
 test("destructive actions use an accessible in-app confirmation dialog with separate choices", () => {
@@ -391,6 +405,18 @@ test("destructive actions use an accessible in-app confirmation dialog with sepa
     if (source.includes("/items/")) assert.ok(code.includes("<ActionConfirmPrompt"));
   }
 });
+
+test("product confirmations highlight the product name within the question instead of repeating it below", () => {
+  const ActionConfirmPrompt = require("../app/action-confirm-prompt.tsx").default;
+  const title = React.createElement(React.Fragment, null, "¿Quitar ", React.createElement("strong", { className: "action-product-name" }, "Café"), "?");
+  const markup = renderToStaticMarkup(React.createElement(ActionConfirmPrompt, { title, confirmLabel:"Quitar", cancel(){}, confirm(){} }));
+  assert.match(markup, /<h2[^>]*>¿Quitar <strong class="action-product-name">Café<\/strong>\?<\/h2>/);
+  assert.doesNotMatch(markup, /aria-describedby=|<p\b/);
+  for (const file of ["../app/order-summary.tsx", "../app/items/catalog.tsx"]) {
+    const source = fs.readFileSync(require.resolve(file), "utf8");
+    assert.match(source, /title=\{<>¿[^<]*<strong className="action-product-name">/);
+  }
+});
 test("new order ID survives review, back to editor and a save retry", () => {
   const session = storage();
   const draft = { items: [{ id: "one", name: "Cafe", quantity: 2, priceCents: 100 }], category: "Bebidas", creationId: crypto.randomUUID(), tableNumber: 4 };
@@ -411,24 +437,26 @@ test("workflow header has products and summary navigation without order cancella
     workflow: { selected: "summary", disabled: false, select() {} },
   }));
   assert.match(markup, /Productos<\/button>/);
-  assert.match(markup, /aria-current="page">Orden<\/button>/);
+  assert.match(markup, /aria-current="page">Nueva orden<\/button>/);
   assert.ok(!markup.includes("Cancelar orden"));
   assert.ok(!markup.includes("Volver"));
 });
 
-test("confirmation displays the server-assigned order number and waits for it before saving", () => {
+test("table selection hides the order number but waits for it before saving", () => {
   const Prompt = require("../app/order-confirm-prompt.tsx").default;
   const props = { items: [{ id: "one", name: "Cafe", quantity: 1, priceCents: 100 }],
     busy: false, editing: false, error: "", tableNumber: 2, selectTable() {}, cancel() {}, confirm() {} };
   const markup = renderToStaticMarkup(React.createElement(Prompt, { ...props, orderNumber: 42, numberLoading: false }));
-  assert.match(markup, /<h2 id="order-confirm-title" class="order-confirm-number".*?<strong aria-busy="false">42<\/strong><\/h2>/);
+  assert.ok(!markup.includes("order-confirm-number"));
+  assert.ok(!markup.includes("#42"));
   assert.ok(markup.indexOf("order-confirm-total") < markup.indexOf("order-table-picker"));
-  assert.match(markup, /class="order-table-picker"[^>]*><legend>Seleccionar mesa<\/legend><div class="order-table-grid">/);
+  assert.match(markup, /class="order-table-picker"[^>]*><legend id="order-confirm-title">Seleccionar mesa<\/legend><div class="order-table-grid">/);
   assert.ok(!markup.includes("order-confirm-description"));
   const promptSource = fs.readFileSync(require.resolve("../app/order-confirm-prompt.tsx"), "utf8");
   assert.ok(promptSource.includes("onCancel={event => event.preventDefault()}"));
   assert.ok(!promptSource.includes("event.target === event.currentTarget"));
-  assert.ok(!markup.includes("Confirmar orden?"));
+  assert.ok(!markup.includes("Crear orden?"));
+  assert.match(markup, /class="primary confirm-order-action"[^>]*>[\s\S]*?Crear<\/button>/);
   assert.equal((markup.match(/class="order-table-button"/g) || []).length, 4);
   assert.match(markup, /aria-label="Mesa 2" aria-pressed="true"><span class="order-table-label">Mesa<\/span><strong>2<\/strong><\/button>/);
   assert.match(markup, /aria-label="Mesa 4" aria-pressed="false"><span class="order-table-label">Mesa<\/span><strong>4<\/strong><\/button>/);
@@ -449,7 +477,7 @@ test("saved order remains in the confirmation dialog with only an OK action", ()
   }));
   assert.ok(!markup.includes("order-confirm-number"));
   assert.ok(!markup.includes("order-confirm-total"));
-  assert.match(markup, /id="order-confirm-title">Orden guardada/);
+  assert.match(markup, /id="order-confirm-title">Orden creada/);
   assert.match(markup, /class="order-success-number">#42<\/p>/);
   assert.ok(!markup.includes("Mesa 3"));
   assert.match(markup, />OK<\/button>/);
@@ -538,7 +566,7 @@ test("saved order actions appear only below the selected order heading", () => {
 test("dedicated saved-order editor contains only the selected order and cancel, confirm and add controls", () => {
   const { SavedOrderEditorView } = require("../app/saved-order-editor.tsx");
   const draft = { ...historyOrders[0], items: [{ ...historyOrders[0].items[0], crossedOut: true }] };
-  const markup = renderToStaticMarkup(React.createElement(SavedOrderEditorView, { order: draft, busy: false, error: "", changeItems(){}, cancel(){}, confirm(){} }));
+  const markup = renderToStaticMarkup(React.createElement(SavedOrderEditorView, { order: draft, busy: false, hasChanges: true, error: "", changeItems(){}, cancel(){}, confirm(){} }));
   assert.match(markup, /class="locked-order-editor-page"/);
   assert.match(markup, /class="inline-order-total"[^>]*>.*?<strong>\$0\.00<\/strong>/);
   assert.match(markup, /summary-item crossed-out/);
@@ -547,7 +575,7 @@ test("dedicated saved-order editor contains only the selected order and cancel, 
   assert.ok(!markup.includes('aria-label="Sumar Cafe"'));
   assert.ok(!markup.includes('aria-label="Restar Cafe"'));
   assert.match(markup, /Agregar producto/);
-  assert.match(markup, /Confirmar cambios/);
+  assert.match(markup, /Guardar cambios/);
   assert.match(markup, /Cancelar/);
   assert.ok(!markup.includes("Almuerzo"));
   assert.ok(!markup.includes("history-order-actions"));
@@ -559,6 +587,22 @@ test("dedicated saved-order editor contains only the selected order and cancel, 
   assert.match(register, /edit=\{order => router\.replace\("\/order\?id="/);
   assert.match(route, /<SavedOrderEditor key=\{id\} id=\{id\}/);
   assert.equal(total(historyOrders[0].items), 200);
+});
+
+test("order editor confirms only actual changes, and disables confirmation again when they are reverted", () => {
+  const { hasOrderItemChanges } = require("../app/models.ts");
+  const { SavedOrderEditorView } = require("../app/saved-order-editor.tsx");
+  const original = historyOrders[0];
+  const added = { ...original.items[0], id: "new-coffee", quantity: 1 };
+  const render = (items, busy = false) => renderToStaticMarkup(React.createElement(SavedOrderEditorView, { order: { ...original, items }, hasChanges: hasOrderItemChanges(original.items, items), busy, error:"", changeItems(){}, cancel(){}, confirm(){} }));
+  const disabled = /class="primary confirm-order-action" disabled=""/;
+  assert.match(render(original.items), disabled);
+  assert.doesNotMatch(render([{ ...original.items[0], crossedOut: true }]), disabled);
+  assert.match(render([{ ...original.items[0], crossedOut: false }]), disabled);
+  assert.doesNotMatch(render([...original.items, added]), disabled);
+  assert.match(render([...original.items, added], true), disabled);
+  assert.match(render([...original.items, added].filter(item => item.id !== added.id)), disabled);
+  assert.equal(hasOrderItemChanges(original.items, [{ ...original.items[0], quantity: 3 }]), true);
 });
 
 test("saved quantities are display-only; newly added products have quantity controls and do not merge into saved lines", () => {

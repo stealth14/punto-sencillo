@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { requestCollection } from "./client-api";
-import { type Order, type OrderItem } from "./models";
+import { hasOrderItemChanges, type Order, type OrderItem } from "./models";
 import { formatOrderCreationDate, formatOrderCreationTime } from "./order-date";
 import InlineOrderEditor from "./inline-order-editor";
 
 type EditorProps = {
   order: Order;
   busy: boolean;
+  hasChanges: boolean;
   error: string;
   changeItems: (update: (items: OrderItem[]) => OrderItem[]) => void;
   cancel: () => void;
@@ -33,6 +34,7 @@ export function SavedOrderEditorView(props: EditorProps) {
 export default function SavedOrderEditor({ id }: { id: string }) {
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
+  const [originalItems, setOriginalItems] = useState<OrderItem[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,10 @@ export default function SavedOrderEditor({ id }: { id: string }) {
     requestCollection<Order>("orders").then(orders => {
       if (!active) return;
       const existing = orders.find(entry => entry.id === id);
-      if (existing) setOrder({ ...existing, items: existing.items.map(item => ({ ...item })) });
+      if (existing) {
+        setOriginalItems(existing.items.map(item => ({ ...item })));
+        setOrder({ ...existing, items: existing.items.map(item => ({ ...item })) });
+      }
       else setError("Orden no encontrada.");
     }).catch(() => { if (active) setError("No se pudo cargar la orden."); })
       .finally(() => { if (active) setLoading(false); });
@@ -63,8 +68,10 @@ export default function SavedOrderEditor({ id }: { id: string }) {
     setError("");
   }
 
+  const hasChanges = !!order && !!originalItems && hasOrderItemChanges(originalItems, order.items);
+
   async function confirm() {
-    if (!order || saving.current) return;
+    if (!order || !hasChanges || saving.current) return;
     saving.current = true;
     setBusy(true);
     setError("");
@@ -84,5 +91,5 @@ export default function SavedOrderEditor({ id }: { id: string }) {
     <button type="button" className="secondary-action" disabled={busy} onClick={cancel}>Cancelar</button>
   </main>;
 
-  return <SavedOrderEditorView order={order} busy={busy} error={error} changeItems={changeItems} cancel={cancel} confirm={confirm}/>;
+  return <SavedOrderEditorView order={order} busy={busy} hasChanges={hasChanges} error={error} changeItems={changeItems} cancel={cancel} confirm={confirm}/>;
 }

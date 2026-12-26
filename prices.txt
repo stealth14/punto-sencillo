@@ -47,7 +47,7 @@ morocho 1.00
 colada morada 1.00
 café en agua 0.50
 café en leche 1.00
-chocolate con leche 1.00
+chocolatada 1.00
 agua aromática 0.50
 gaseosa 0.50
 fuze tea 0.75

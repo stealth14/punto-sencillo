@@ -236,17 +236,9 @@
   },
   {
     "id": "leche-con-chocolate",
-    "name": "Chocolate",
+    "name": "Chocolatada",
     "priceCents": 100,
-    "category": "Bebidas",
-    "variantLabel": "Preparación",
-    "variants": [
-      {
-        "id": "leche",
-        "name": "Leche",
-        "priceCents": 100
-      }
-    ]
+    "category": "Bebidas"
   },
   {
     "id": "agua-aromatica",

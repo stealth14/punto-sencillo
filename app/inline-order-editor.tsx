@@ -4,9 +4,10 @@ import { OrderSummaryItems } from "./order-summary";
 import OrderProductPicker from "./order-product-picker";
 import { Icon } from "./icons";
 
-export default function InlineOrderEditor({ order, busy, error, changeItems, cancel, confirm }: {
+export default function InlineOrderEditor({ order, busy, hasChanges, error, changeItems, cancel, confirm }: {
   order: Order;
   busy: boolean;
+  hasChanges: boolean;
   error: string;
   changeItems: (update: (items: OrderItem[]) => OrderItem[]) => void;
   cancel: () => void;
@@ -29,7 +30,7 @@ export default function InlineOrderEditor({ order, busy, error, changeItems, can
       <div className="inline-order-total" aria-live="polite" aria-atomic="true"><span>Total orden</span><strong>{money(total(order.items))}</strong></div>
       <div className="inline-order-actions">
         <button type="button" className="secondary-action" disabled={busy} onClick={cancel}>Cancelar</button>
-        <button type="button" className="primary confirm-order-action" disabled={busy} onClick={confirm}><Icon name="check"/>{busy ? "Guardando…" : "Confirmar cambios"}</button>
+        <button type="button" className="primary confirm-order-action" disabled={busy || !hasChanges} onClick={confirm}><Icon name="check"/>{busy ? "Guardando…" : "Guardar cambios"}</button>
       </div>
     </div>
     {pickerOpen && <OrderProductPicker items={order.items} lockedItemIds={lockedItemIds} confirm={items => {

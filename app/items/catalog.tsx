@@ -121,8 +121,7 @@ export default function Catalog() {
       </div>
     </main>
     </AppShell>
-    {pendingRemoval && <ActionConfirmPrompt title="¿Eliminar producto?"
-      description={"Se eliminará " + pendingRemoval.name + " del catálogo."}
+    {pendingRemoval && <ActionConfirmPrompt title={<>¿Eliminar <strong className="action-product-name">{pendingRemoval.name}</strong> del catálogo?</>}
       confirmLabel="Eliminar" busyLabel="Eliminando..." busy={busy} error={error}
       cancel={() => { if (!busy) { setPendingRemoval(null); setError(""); } }}
       confirm={() => void remove(pendingRemoval)}/>}

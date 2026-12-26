@@ -29,7 +29,7 @@ export function OrderReview({ items, busy, editing, back, save }: {
     <div className="total review-total">Total<strong>{money(total(items))}</strong></div>
     <div className="review-actions">
       <button type="button" className="secondary-action" disabled={busy} onClick={back}><Icon name="arrowLeft"/>Volver a productos</button>
-      <button type="button" className={"primary " + (editing ? "edit-order-action" : "confirm-order-action")} disabled={busy || !items.length} onClick={save}><Icon name={editing ? "edit" : "check"}/>{busy ? "Guardando…" : editing ? "Editar" : "Confirmar orden"}</button>
+      <button type="button" className={"primary " + (editing ? "edit-order-action" : "confirm-order-action")} disabled={busy || !items.length} onClick={save}><Icon name={editing ? "edit" : "check"}/>{busy ? "Guardando…" : editing ? "Editar" : "Crear orden"}</button>
     </div>
   </section>;
 }
@@ -38,7 +38,7 @@ export function OrderConfirmation({ order, editing, startNew }: { order: Order; 
   const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
   return <section className="card confirmation-card" aria-label="Orden confirmada">
     <div className="confirmation-icon"><Icon name="check"/></div>
-    <h2>{editing ? "Orden actualizada" : "Orden guardada"}</h2>
+    <h2>{editing ? "Orden actualizada" : "Orden creada"}</h2>
     <p>La orden se ha registrado correctamente.</p>
     <div className="confirmation-details">
       <div><span>Orden</span><strong>#{order.id.slice(0, 8).toUpperCase()}</strong></div>
