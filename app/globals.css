@@ -833,6 +833,31 @@ body { height:100dvh; min-height:0; overflow:hidden }
 .history-order-actions > .history-edit-action { background:var(--edit-amber); color:var(--edit-ink) }
 .history-order-actions > .history-edit-action:hover { background:var(--edit-amber-hover); color:var(--edit-ink) }
 
+.orders-total {
+  position:sticky; top:0; z-index:2;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:var(--touch-tab-height); padding:10px max(12px,calc((100% - 1150px)/2));
+  background:#fff; border-bottom:2px solid #c3cad7; font-size:1.125rem; font-weight:750;
+}
+.orders-total strong { color:#168557; font-size:1.75rem; font-variant-numeric:tabular-nums; letter-spacing:0; overflow-wrap:anywhere }
+.history-crossed-out { color:var(--muted); text-decoration-thickness:2px }
+.editing-summary .summary-item { grid-template-columns:minmax(0,1fr) auto auto auto }
+.summary-crossout { min-height:44px; padding:8px; border-radius:8px; font-size:.75rem; font-weight:700; background:#fee2e2; color:#b91c1c; touch-action:manipulation }
+.summary-crossout:hover { background:#fecaca; color:#991b1b }
+.summary-crossout.restore { background:#dcfce7; color:#166534 }
+.summary-crossout.restore:hover { background:#bbf7d0; color:#166534 }
+.summary-item.crossed-out .summary-item-name,
+.summary-item.crossed-out .summary-item-name .summary-variant,
+.summary-item.crossed-out .tap-counter strong,
+.summary-item.crossed-out .summary-line-total { color:var(--muted); text-decoration:line-through; text-decoration-thickness:2px }
+@container (max-width:420px) {
+  .editing-summary .summary-item { grid-template-columns:minmax(0,1fr) auto }
+  .editing-summary .summary-item-name { grid-column:1; grid-row:1 }
+  .editing-summary .summary-crossout { grid-column:2; grid-row:1; justify-self:end }
+  .editing-summary .summary-item .tap-counter { grid-column:1; grid-row:2 }
+  .editing-summary .summary-line-total { grid-column:2; grid-row:2 }
+}
+
 /* Mobile variant selection: fill the usable display like the checkout confirmation. */
 @media (max-width:740px), (orientation:landscape) and (max-height:500px) and (max-width:1000px) {
   .variant-dialog {

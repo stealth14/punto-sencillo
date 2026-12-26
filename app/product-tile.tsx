@@ -9,7 +9,7 @@ export default function ProductTile({ product, items, busy, choose }: {
 }) {
   const hasVariants = !!product.variants?.length;
   const selected = items.find(item => matchesProduct(item, product));
-  const selectedCount = items.filter(item => (item.productId ?? item.id) === product.id).reduce((sum, item) => sum + item.quantity, 0);
+  const selectedCount = items.filter(item => !item.crossedOut && (item.productId ?? item.id) === product.id).reduce((sum, item) => sum + item.quantity, 0);
   const price = hasVariants ? "" : money(selected?.priceCents ?? product.priceCents);
 
   return <div className={"product-tile" + (selectedCount ? " selected" : "")}>

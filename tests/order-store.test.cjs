@@ -10,6 +10,7 @@ require.extensions[".ts"] = (module, filename) => module._compile(ts.transpileMo
   compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
 }).outputText, filename);
 const { createOrderStore, orderFilePath } = require("../app/order-store.ts");
+const { total } = require("../app/models.ts");
 
 const item = { id: "coffee-line", productId: "cafe", name: "Caf\u00e9", variantId: "leche", variantName: "En leche", quantity: 2, priceCents: 100 };
 function request(method, data) {
@@ -52,6 +53,24 @@ test("create writes the full order, history reads disk, and retry does not dupli
   const conflict = await store.mutate(request("POST", { tableNumber: 2, id, items: [{ ...item, quantity: 3 }] }));
   assert.equal(conflict.status, 409);
   assert.deepEqual(JSON.parse(await fsp.readFile(file, "utf8")), { lastOrderNumber: 1, orders: saved });
+});
+
+test("crossed-out products survive disk reads and can be restored, even when all items are crossed out", async t => {
+  const { file, store } = await fixture(t);
+  const id = crypto.randomUUID();
+  const created = await (await store.mutate(request("POST", { id, tableNumber: 2, items: [item] }))).json();
+  const crossed = { ...item, crossedOut: true };
+  const update = await store.mutate(request("PUT", { id, tableNumber: 2, items: [crossed] }));
+  assert.equal(update.status, 200);
+  const [saved] = await (await createOrderStore(file).get()).json();
+  assert.deepEqual(saved.items, [crossed]);
+  assert.equal(saved.number, created[0].number);
+  assert.equal(saved.createdAt, created[0].createdAt);
+  assert.equal(total(saved.items), 0);
+  assert.equal((await store.mutate(request("PUT", { id, tableNumber: 2, items: [{ ...item, crossedOut: "true" }] }))).status, 400);
+  const restored = await store.mutate(request("PUT", { id, tableNumber: 2, items: [{ ...item, crossedOut: false }] }));
+  assert.equal(restored.status, 200);
+  assert.equal(total((await restored.json())[0].items), 200);
 });
 
 test("concurrent creations and editing preserve the saved history and deletion is rejected", async t => {

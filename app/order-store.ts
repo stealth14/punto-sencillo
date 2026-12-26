@@ -20,8 +20,9 @@ function validOrderItems(items: unknown): items is OrderItem[] {
 }
 
 function normalizeItems(items: OrderItem[]): OrderItem[] {
-  return items.map(({ id, name, quantity, priceCents, productId, variantId, variantName }) => ({
+  return items.map(({ id, name, quantity, priceCents, productId, variantId, variantName, crossedOut }) => ({
     id, name: name.trim(), quantity, priceCents, productId, variantId, variantName: variantName?.trim(),
+    ...(crossedOut === undefined ? {} : { crossedOut }),
   }));
 }
 

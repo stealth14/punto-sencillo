@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Icon } from "./icons";
 import { type Order, money, orderItemName, total } from "./models";
 import { formatOrderCreationTime, formatOrderCreationDate } from "./order-date";
@@ -11,6 +12,9 @@ export default function OrderList({ orders, now, selectedId, busy, select }: {
   select: (id: string) => void;
 }) {
   return <section className="history-order-list" aria-label="Órdenes guardadas">
+    <div className="orders-total" aria-live="polite" aria-atomic="true">
+      <span>Total órdenes</span><strong>{money(orders.reduce((sum, order) => sum + total(order.items), 0))}</strong>
+    </div>
     {!orders.length && <div className="empty"><h3>Aún no hay órdenes</h3></div>}
     {orders.map(order => {
       const selected = selectedId === order.id;
@@ -28,7 +32,10 @@ export default function OrderList({ orders, now, selectedId, busy, select }: {
             </span>
             <time className="history-order-time" dateTime={order.createdAt} title={formatOrderCreationDate(order.createdAt)}>{formatOrderCreationTime(order.createdAt, now)}</time>
           </span>
-          <span className="history-order-products">{order.items.map(item => item.quantity + " × " + orderItemName(item)).join(", ")}</span>
+          <span className="history-order-products">{order.items.map((item, index) => {
+            const label = item.quantity + " × " + orderItemName(item);
+            return <Fragment key={item.id}>{index > 0 && ", "}{item.crossedOut ? <s className="history-crossed-out" aria-label={label + " (tachado)"}>{label}</s> : label}</Fragment>;
+          })}</span>
         </button>
         {selected && <div id={actionsId} className="history-order-actions">
           <Link className="history-edit-action" aria-label="Editar orden" href={"/order?id=" + encodeURIComponent(order.id)}><Icon name="edit"/>Editar</Link>

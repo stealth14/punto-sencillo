@@ -22,6 +22,7 @@ export type CheckoutAction =
   | { type: "add"; product: Item; variant?: ItemVariant; lineId: string }
   | { type: "adjust"; id: string; delta: number }
   | { type: "remove"; id: string }
+  | { type: "toggleCrossout"; id: string }
   | { type: "clear" }
   | { type: "requestConfirmation" }
   | { type: "cancelConfirmation" }
@@ -63,8 +64,11 @@ export function checkoutReducer(state: CheckoutState, action: CheckoutAction): C
       return { ...state, items, picker: { type: "products" }, lastAddedItemId: added?.id };
     }
     case "adjust":
-      return { ...state, lastAddedItemId: undefined, items: state.items.map(item => item.id === action.id
+      return { ...state, lastAddedItemId: undefined, items: state.items.map(item => item.id === action.id && !item.crossedOut
         ? { ...item, quantity: Math.min(9999, item.quantity + action.delta) } : item).filter(item => item.quantity > 0) };
+    case "toggleCrossout":
+      return { ...state, lastAddedItemId: undefined, items: state.items.map(item => item.id === action.id
+        ? { ...item, crossedOut: !item.crossedOut } : item) };
     case "remove":
       return { ...state, lastAddedItemId: undefined, items: state.items.filter(item => item.id !== action.id) };
     case "clear":

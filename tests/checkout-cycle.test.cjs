@@ -37,10 +37,10 @@ function storage() {
   };
 }
 
-function summary(state) {
+function summary(state, editing = false) {
   return renderToStaticMarkup(React.createElement(Summary, {
-    items: state.items, busy: false, editable: state.step === 2, editing: false,
-    adjust() {}, remove() {}, confirm() {},
+    items: state.items, busy: false, editable: state.step === 2, editing,
+    adjust() {}, remove() {}, toggleCrossout() {}, confirm() {},
   }));
 }
 
@@ -102,6 +102,27 @@ test("existing order editing loads the active lines", () => {
   const editing = reduce(initialCheckout(), { type: "load", items: original.items, editing: true });
   assert.equal(editing.step, 2);
   assert.equal(total(editing.items), 50);
+});
+
+test("saved order lines can be crossed out and restored without losing their original details", () => {
+  const original = pick(reduce(initialCheckout(), { type: "begin" }), simpleProduct, "existing");
+  let state = reduce(initialCheckout(), { type: "load", items: original.items, editing: true });
+  assert.match(summary(state, true), /aria-label="Tachar /);
+  assert.ok(!summary(state, false).includes("summary-crossout"));
+  state = reduce(state, { type: "toggleCrossout", id: "existing" });
+  assert.deepEqual(state.items, [{ ...original.items[0], crossedOut: true }]);
+  assert.equal(total(state.items), 0);
+  assert.match(summary(state, true), /summary-item crossed-out/);
+  assert.match(summary(state, true), /aria-label="Restaurar /);
+  assert.match(summary(state, true), /\$0\.00/);
+  assert.deepEqual(reduce(state, {type:"adjust", id:"existing", delta:1}).items, state.items);
+  assert.ok(reduce(state, {type:"requestConfirmation"}).confirmationOpen);
+  state = pick(state, simpleProduct, "new-line");
+  assert.equal(state.items.length, 2);
+  assert.equal(total(state.items), 50);
+  state = reduce(state, { type: "toggleCrossout", id: "existing" });
+  assert.equal(total(state.items), 100);
+  assert.equal(state.items[0].crossedOut, false);
 });
 
 test("cancelling an active order resets the cycle without saving", () => {
@@ -428,6 +449,13 @@ function renderHistory(selectedId) {
     orders: historyOrders, now: historyNow, selectedId, busy: false, select() {},
   }));
 }
+test("orders tab totals all active products and visibly crosses out excluded lines", () => {
+  const orders = historyOrders.map((order, index) => index ? order : { ...order, items: order.items.map(item => ({ ...item, crossedOut: true })) });
+  const markup = renderToStaticMarkup(React.createElement(OrderList, {orders, now:historyNow, selectedId:null, busy:false, select(){}}));
+  assert.match(markup, /class="orders-total"[^>]*>.*?<strong>\$2\.50<\/strong>/);
+  assert.match(markup, /class="history-order-total">\$0\.00/);
+  assert.match(markup, /<s class="history-crossed-out"[^>]*>2 × Cafe<\/s>/);
+});
 test("saved order heading includes only the order identity and time, not the product summary", () => {
   const markup = renderHistory(null);
   const heading = markup.slice(markup.indexOf('class="history-order-heading"'), markup.indexOf('class="history-order-products"'));

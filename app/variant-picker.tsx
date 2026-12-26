@@ -31,10 +31,12 @@ export default function VariantPicker({ product, items, busy, choose, close }: {
     </div>
     <div className="variant-options">
       {product.variants?.map(variant => {
-        const existing = items.find(item => matchesProduct(item, product, variant));
+        const matching = items.filter(item => matchesProduct(item, product, variant));
+        const existing = matching[0];
+        const quantity = matching.reduce((sum, item) => sum + item.quantity, 0);
         const price = existing?.priceCents ?? variant.priceCents;
         return <div className="variant-option" key={variant.id}>
-          <div><strong>{variant.name}</strong><span>{money(price)}</span>{existing && <small>{existing.quantity} en la orden</small>}</div>
+          <div><strong>{variant.name}</strong><span>{money(price)}</span>{quantity > 0 && <small>{quantity} en la orden</small>}</div>
           <AddItemButton label={`Agregar ${product.name} — ${variant.name}, ${money(price)}`} disabled={busy || existing?.quantity === 9999 || (!existing && items.length >= 1000)} add={() => choose(variant)}/>
         </div>;
       })}

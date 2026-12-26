@@ -14,6 +14,7 @@ export type OrderItem = Omit<Item, "variants" | "variantLabel"> & {
   productId?: string;
   variantId?: string;
   variantName?: string;
+  crossedOut?: boolean;
 };
 export const TABLE_NUMBERS = [1, 2, 3, 4] as const;
 export type TableNumber = (typeof TABLE_NUMBERS)[number];
@@ -27,7 +28,7 @@ export function productCategory(item: Item) {
 }
 
 export function total(items: OrderItem[]) {
-  return items.reduce((sum, item) => sum + item.quantity * item.priceCents, 0);
+  return items.reduce((sum, item) => sum + (item.crossedOut ? 0 : item.quantity * item.priceCents), 0);
 }
 
 export function money(cents: number) {
@@ -45,7 +46,7 @@ export function orderItemName(item: OrderItem) {
 }
 
 export function matchesProduct(item: OrderItem, product: Item, variant?: ItemVariant) {
-  return (item.productId ?? item.id) === product.id && item.variantId === variant?.id;
+  return !item.crossedOut && (item.productId ?? item.id) === product.id && item.variantId === variant?.id;
 }
 
 export function addOrderItem(current: OrderItem[], product: Item, variant?: ItemVariant, lineId = crypto.randomUUID()): OrderItem[] {
@@ -86,6 +87,7 @@ export function validProduct(item: Item) {
 
 export function validItem(item: OrderItem) {
   return validBase(item) && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 9999 &&
+    (item.crossedOut === undefined || typeof item.crossedOut === "boolean") &&
     (item.productId === undefined || validText(item.productId, 64)) &&
     (item.variantId === undefined
       ? item.variantName === undefined

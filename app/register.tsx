@@ -215,7 +215,8 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
         <OrderList orders={orders} now={now} selectedId={selectedOrderId} busy={busy}
           select={orderId => setSelectedOrderId(current => current === orderId ? null : orderId)}/> : reviewing ?
         <OrderSummary items={items} lastAddedItemId={checkout.lastAddedItemId} busy={busy} editable={step === 2} editing={!!id} adjust={adjust}
-          remove={itemId => dispatch({ type: "remove", id: itemId })} confirm={requestConfirmation}/> :
+          remove={itemId => dispatch({ type: "remove", id: itemId })}
+          toggleCrossout={itemId => dispatch({ type: "toggleCrossout", id: itemId })} confirm={requestConfirmation}/> :
         <div className="checkout-workspace">
           <section className="checkout-product-panel" aria-label="Zona de productos">
             <section className="product-section cycle-picker" aria-label="Seleccionar producto">

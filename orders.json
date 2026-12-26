@@ -1,6 +1,28 @@
 {
   "orders": [
     {
+      "id": "44423d60-adc9-489f-a126-5acf9053135a",
+      "number": 15,
+      "createdAt": "2026-12-26T01:09:05.584Z",
+      "items": [
+        {
+          "id": "7710cafd-50ac-4a07-b39e-76f461ac6474",
+          "name": "Seco de carne",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "seco-de-carne"
+        },
+        {
+          "id": "d0d4b704-02fd-4554-ba26-e9d8790ca2c7",
+          "name": "Seco de pollo",
+          "quantity": 1,
+          "priceCents": 250,
+          "productId": "seco-de-pollo"
+        }
+      ],
+      "tableNumber": 1
+    },
+    {
       "id": "dc706e4d-5bd3-4a49-9ffa-6b378981c3ec",
       "number": 14,
       "createdAt": "2026-12-25T22:22:57.991Z",
@@ -494,5 +516,5 @@
       "tableNumber": 2
     }
   ],
-  "lastOrderNumber": 14
+  "lastOrderNumber": 15
 }
