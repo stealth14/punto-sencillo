@@ -34,6 +34,7 @@ export default function OrderConfirmPrompt({ items, busy, error, orderNumber, nu
         <div className="order-success" role="status">
           <div className="order-success-icon"><Icon name="check"/></div>
           <h3 id="order-confirm-title">Orden guardada</h3>
+          <p className="order-success-number">#{savedOrder.number}</p>
         </div>
         <div className="order-confirm-actions order-success-actions">
           <button ref={okButton} type="button" className="primary confirm-order-action" onClick={acknowledge} disabled={busy}>OK</button>
@@ -41,7 +42,8 @@ export default function OrderConfirmPrompt({ items, busy, error, orderNumber, nu
       </> : <>
       <h2 id="order-confirm-title" className="order-confirm-number">Orden #<strong aria-busy={numberLoading}>{orderNumber === null ? (numberLoading ? "Consultando..." : "-") : orderNumber}</strong></h2>
       <div className="order-confirm-total"><span>Total</span><strong>{money(total(items))}</strong></div>
-      <fieldset className="order-table-picker" aria-label="Mesas" disabled={busy}>
+      <fieldset className="order-table-picker" disabled={busy}>
+        <legend>Seleccionar mesa</legend>
         <div className="order-table-grid">
           {TABLE_NUMBERS.map(number => <button key={number} type="button" className="order-table-button"
             aria-label={"Mesa " + number} aria-pressed={tableNumber === number} onClick={() => selectTable(number)}><span className="order-table-label">Mesa</span><strong>{number}</strong></button>)}

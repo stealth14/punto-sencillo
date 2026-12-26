@@ -49,9 +49,9 @@ export function matchesProduct(item: OrderItem, product: Item, variant?: ItemVar
   return !item.crossedOut && (item.productId ?? item.id) === product.id && item.variantId === variant?.id;
 }
 
-export function addOrderItem(current: OrderItem[], product: Item, variant?: ItemVariant, lineId = crypto.randomUUID()): OrderItem[] {
+export function addOrderItem(current: OrderItem[], product: Item, variant?: ItemVariant, lineId = crypto.randomUUID(), lockedItemIds?: ReadonlySet<string>): OrderItem[] {
   if (product.variants?.length && !variant) return current;
-  const existing = current.find(item => matchesProduct(item, product, variant));
+  const existing = current.find(item => !lockedItemIds?.has(item.id) && matchesProduct(item, product, variant));
   if (existing) return current.map(item => item.id === existing.id
     ? { ...item, quantity: Math.min(9999, item.quantity + 1) } : item);
   if (current.length >= 1000) return current;

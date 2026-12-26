@@ -3,9 +3,11 @@ import { type Item, type ItemVariant, type OrderItem, money, matchesProduct } fr
 import { Icon } from "./icons";
 import AddItemButton from "./add-item-button";
 
-export default function VariantPicker({ product, items, busy, choose, close }: {
+export default function VariantPicker({ product, items, countItems, lockedItemIds, busy, choose, close }: {
   product: Item;
   items: OrderItem[];
+  countItems?: OrderItem[];
+  lockedItemIds?: ReadonlySet<string>;
   busy: boolean;
   choose: (variant: ItemVariant) => void;
   close: () => void;
@@ -31,12 +33,12 @@ export default function VariantPicker({ product, items, busy, choose, close }: {
     </div>
     <div className="variant-options">
       {product.variants?.map(variant => {
-        const matching = items.filter(item => matchesProduct(item, product, variant));
+        const matching = items.filter(item => !lockedItemIds?.has(item.id) && matchesProduct(item, product, variant));
         const existing = matching[0];
-        const quantity = matching.reduce((sum, item) => sum + item.quantity, 0);
+        const quantity = (countItems ? countItems.filter(item => !lockedItemIds?.has(item.id) && matchesProduct(item, product, variant)) : matching).reduce((sum, item) => sum + item.quantity, 0);
         const price = existing?.priceCents ?? variant.priceCents;
         return <div className="variant-option" key={variant.id}>
-          <div><strong>{variant.name}</strong><span>{money(price)}</span>{quantity > 0 && <small>{quantity} en la orden</small>}</div>
+          <div><strong>{variant.name}</strong><span>{money(price)}</span>{quantity > 0 && <small>{quantity} {countItems ? "por agregar" : lockedItemIds ? "en esta edición" : "en la orden"}</small>}</div>
           <AddItemButton label={`Agregar ${product.name} — ${variant.name}, ${money(price)}`} disabled={busy || existing?.quantity === 9999 || (!existing && items.length >= 1000)} add={() => choose(variant)}/>
         </div>;
       })}

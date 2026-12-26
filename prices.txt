@@ -56,8 +56,8 @@ agua cielo 0.50
 
 ALMUERZOS
 
-almuerzo del día 2.50
+almuerzo 2.50
 
 sopa de almuerzo 1.25
-segundo de almuerzo con jugo 2.00
+segundo de almuerzo 2.00
 

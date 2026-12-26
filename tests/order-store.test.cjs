@@ -82,9 +82,14 @@ test("concurrent creations and editing preserve the saved history and deletion i
   assert.equal(original.length, ids.length);
   assert.deepEqual(original.map(order => order.number), [8, 7, 6, 5, 4, 3, 2, 1]);
   assert.deepEqual(new Set(original.map(order => order.id)), new Set(ids));
-  const edited = await (await store.mutate(request("PUT", { tableNumber: 3, id: ids[0], items: [{ ...item, quantity: 3 }] }))).json();
+  const newItem = { ...item, id: "new-coffee-line", quantity: 3 };
+  assert.equal((await store.mutate(request("PUT", { tableNumber: 3, id: ids[0], items: [item, { ...newItem, crossedOut: true }] }))).status, 409);
+  assert.equal((await store.mutate(request("PUT", { tableNumber: 3, id: ids[0], items: [{ ...item, quantity: 3 }] }))).status, 409);
+  assert.equal((await store.mutate(request("PUT", { tableNumber: 3, id: ids[0], items: [newItem] }))).status, 409);
+  const edited = await (await store.mutate(request("PUT", { tableNumber: 3, id: ids[0], items: [item, newItem] }))).json();
   assert.equal(edited.find(order => order.id === ids[0]).createdAt, original.find(order => order.id === ids[0]).createdAt);
-  assert.equal(edited.find(order => order.id === ids[0]).items[0].quantity, 3);
+  assert.deepEqual(edited.find(order => order.id === ids[0]).items, [item, newItem]);
+  assert.equal((await store.mutate(request("PUT", { tableNumber: 3, id: ids[0], items: [item, { ...newItem, quantity: 4 }] }))).status, 409);
   assert.equal(edited.find(order => order.id === ids[0]).number, 1);
   assert.equal(edited.find(order => order.id === ids[0]).tableNumber, 3);
   const rejected = await store.mutate(request("DELETE", { id: ids[1] }));

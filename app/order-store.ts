@@ -110,8 +110,19 @@ export function createOrderStore(file: string) {
       if (!creating && index < 0) return json({ error: "Orden no encontrada." }, 404);
 
       if (!validOrderItems(data.items)) return json({ error: "Productos inválidos." }, 400);
-      if (!validTableNumber(data.tableNumber)) return json({ error: "Selecciona una mesa del 1 al 4." }, 400);
+      // Legacy orders without a table may still be edited without assigning one.
+      if (!validTableNumber(data.tableNumber) && (creating || data.tableNumber !== undefined || orders[index].tableNumber !== undefined)) return json({ error: "Selecciona una mesa del 1 al 4." }, 400);
       const items = normalizeItems(data.items);
+      if (!creating) {
+        const updatedItems = new Map(items.map(item => [item.id, item]));
+        const savedItemIds = new Set(orders[index].items.map(item => item.id));
+        if (orders[index].items.some(item => updatedItems.get(item.id)?.quantity !== item.quantity)) {
+          return json({ error: "No se pueden cambiar las cantidades ni quitar productos guardados. Puedes tacharlos." }, 409);
+        }
+        if (items.some(item => item.crossedOut && !savedItemIds.has(item.id))) {
+          return json({ error: "Solo se pueden tachar productos guardados." }, 409);
+        }
+      }
       if (creating && index >= 0) {
         // Retrying an acknowledged or interrupted POST must not create another sale.
         return orders[index].tableNumber === data.tableNumber && JSON.stringify(normalizeItems(orders[index].items)) === JSON.stringify(items)

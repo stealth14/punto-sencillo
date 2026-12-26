@@ -1,6 +1,68 @@
 {
   "orders": [
     {
+      "id": "6d6c95a2-a1f1-4973-aded-c867f49bd80b",
+      "number": 18,
+      "createdAt": "2026-12-26T02:57:03.355Z",
+      "items": [
+        {
+          "id": "36b19f7d-6389-4106-92ca-284cc2746896",
+          "name": "Segundo de almuerzo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo",
+          "crossedOut": true
+        },
+        {
+          "id": "5cc7f709-c9ab-4157-bbde-94cc09d7ce25",
+          "name": "Empanada de viento",
+          "quantity": 1,
+          "priceCents": 50,
+          "productId": "empanada-de-viento"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "5f416a44-d192-4fa6-aba5-fe6f8acb552e",
+      "number": 17,
+      "createdAt": "2026-12-26T02:55:48.495Z",
+      "items": [
+        {
+          "id": "82400217-d1fc-4653-9442-392e3456226b",
+          "name": "Chocolate",
+          "quantity": 1,
+          "priceCents": 100,
+          "productId": "leche-con-chocolate",
+          "variantId": "leche",
+          "variantName": "Leche"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
+      "id": "4ec4dd18-a669-434c-baf2-d3115b283531",
+      "number": 16,
+      "createdAt": "2026-12-26T02:53:37.004Z",
+      "items": [
+        {
+          "id": "f707ec63-8e54-47f6-bedb-e134b52fcf10",
+          "name": "Sopa de almuerzo",
+          "quantity": 4,
+          "priceCents": 125,
+          "productId": "solo-sopa"
+        },
+        {
+          "id": "9806ae2b-3e4f-4ef3-9acc-b6d36add1eb7",
+          "name": "Segundo de almuerzo",
+          "quantity": 1,
+          "priceCents": 200,
+          "productId": "solo-segundo-mas-jugo"
+        }
+      ],
+      "tableNumber": 2
+    },
+    {
       "id": "44423d60-adc9-489f-a126-5acf9053135a",
       "number": 15,
       "createdAt": "2026-12-26T01:09:05.584Z",
@@ -10,7 +72,8 @@
           "name": "Seco de carne",
           "quantity": 1,
           "priceCents": 250,
-          "productId": "seco-de-carne"
+          "productId": "seco-de-carne",
+          "crossedOut": false
         },
         {
           "id": "d0d4b704-02fd-4554-ba26-e9d8790ca2c7",
@@ -516,5 +579,5 @@
       "tableNumber": 2
     }
   ],
-  "lastOrderNumber": 15
+  "lastOrderNumber": 18
 }

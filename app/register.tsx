@@ -213,7 +213,8 @@ export default function Register({ view, id }: { view: "new" | "order" | "histor
       {notice && <p className="order-save-notice" role="status"><Icon name="check"/>{notice}</p>}
       {loading ? !error && <p>Cargando…</p> : listView ?
         <OrderList orders={orders} now={now} selectedId={selectedOrderId} busy={busy}
-          select={orderId => setSelectedOrderId(current => current === orderId ? null : orderId)}/> : reviewing ?
+          select={orderId => setSelectedOrderId(current => current === orderId ? null : orderId)}
+          edit={order => router.replace("/order?id=" + encodeURIComponent(order.id))}/> : reviewing ?
         <OrderSummary items={items} lastAddedItemId={checkout.lastAddedItemId} busy={busy} editable={step === 2} editing={!!id} adjust={adjust}
           remove={itemId => dispatch({ type: "remove", id: itemId })}
           toggleCrossout={itemId => dispatch({ type: "toggleCrossout", id: itemId })} confirm={requestConfirmation}/> :

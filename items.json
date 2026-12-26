@@ -280,19 +280,19 @@
   },
   {
     "id": "almuerzo-del-dia",
-    "name": "Almuerzo del día",
+    "name": "Almuerzo",
     "priceCents": 250,
     "category": "Almuerzos"
   },
   {
     "id": "solo-sopa",
-    "name": "Solo sopa",
+    "name": "Sopa de almuerzo",
     "priceCents": 125,
     "category": "Almuerzos"
   },
   {
     "id": "solo-segundo-mas-jugo",
-    "name": "Solo segundo mas jugo",
+    "name": "Segundo de almuerzo",
     "priceCents": 200,
     "category": "Almuerzos"
   }

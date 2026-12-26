@@ -1,6 +1,8 @@
 import Register from "../register";
+import SavedOrderEditor from "../saved-order-editor";
 
 export default async function OrderPage({ searchParams }: PageProps<"/order">) {
   const { id } = await searchParams;
-  return <Register key={typeof id === "string" ? id : "new"} view="order" id={typeof id === "string" ? id : undefined} />;
+  if (typeof id === "string") return <SavedOrderEditor key={id} id={id}/>;
+  return <Register key="new" view="order" />;
 }

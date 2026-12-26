@@ -1,6 +1,8 @@
 import Register from "../../register";
+import { redirect } from "next/navigation";
 
 export default async function OrderReviewPage({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {
   const { id } = await searchParams;
-  return <Register key={`review:${typeof id === "string" ? id : "new"}`} view="review" id={typeof id === "string" ? id : undefined}/>;
+  if (typeof id === "string") redirect("/order?id=" + encodeURIComponent(id));
+  return <Register key="review:new" view="review"/>;
 }
