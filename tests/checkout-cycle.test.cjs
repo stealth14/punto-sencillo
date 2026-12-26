@@ -74,7 +74,7 @@ test("product cycle, quantities, variants, and confirmation reset", () => {
   assert.equal(state.confirmationOpen, false);
   assert.equal(state.picker.type, "products");
   assert.deepEqual(state.items, []);
-  assert.ok(summary(state).includes("Tu orden está vacía"));
+  assert.ok(summary(state).includes("Orden vacía"));
   assert.ok(summary(state).includes("$00.00"));
   state = pick(reduce(state, { type: "begin" }), simpleProduct, "new-simpleProduct");
   assert.equal(total(state.items), 50);
@@ -120,7 +120,7 @@ test("history header offers both workflow tabs and confirmation uses the green a
   assert.ok(!markup.includes("Nueva orden"));
   assert.match(markup, /class="workflow-tab" aria-current="page" href="\/history">Órdenes<\/a>/);
   assert.match(markup, /href="\/orders">Productos<\/a>/);
-  assert.match(markup, /href="\/orders\/review">Resumen<\/a>/);
+  assert.match(markup, /href="\/orders\/review">Orden<\/a>/);
   assert.ok(markup.indexOf("Órdenes</a>") < markup.indexOf("Productos</a>"));
   assert.ok(!markup.includes("Cancelar orden"));
   const state = pick(reduce(initialCheckout(), {type:"begin"}), simpleProduct, "simpleProduct-1");
@@ -229,6 +229,12 @@ test("editor displays a compact total and count; summary tab has confirmation bu
   assert.ok(!markup.includes(simpleProduct.name));
   const review = summary(state);
   assert.match(review, /Confirmar orden/);
+  assert.match(markup, /class="checkout-total-bar"/);
+  assert.match(review, /class="checkout-total-bar"/);
+  assert.match(review, /class="checkout-total-side"><button/);
+  assert.ok(!review.includes("checkout-product-count"));
+  assert.ok(!review.includes("review-product-count"));
+  assert.ok(!review.includes("Resumen de orden"));
   assert.ok(review.includes(simpleProduct.name));
   assert.ok(!review.includes("Vaciar orden"));
 });
@@ -338,7 +344,7 @@ test("workflow header has products and summary navigation without order cancella
     workflow: { selected: "summary", disabled: false, select() {} },
   }));
   assert.match(markup, /Productos<\/button>/);
-  assert.match(markup, /aria-current="page">Resumen<\/button>/);
+  assert.match(markup, /aria-current="page">Orden<\/button>/);
   assert.ok(!markup.includes("Cancelar orden"));
   assert.ok(!markup.includes("Volver"));
 });

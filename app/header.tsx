@@ -15,10 +15,10 @@ export default function Header({ active, workflow }: {
         <button type="button" className="workflow-tab" aria-current={workflow.selected === "products" ? "page" : undefined}
           disabled={workflow.disabled} onClick={() => workflow.select("products")}>Productos</button>
         <button type="button" className="workflow-tab" aria-current={workflow.selected === "summary" ? "page" : undefined}
-          disabled={workflow.disabled} onClick={() => workflow.select("summary")}>Resumen</button>
+          disabled={workflow.disabled} onClick={() => workflow.select("summary")}>Orden</button>
         </> : <>
           <Link href="/orders" className="workflow-tab">Productos</Link>
-          <Link href="/orders/review" className="workflow-tab">Resumen</Link>
+          <Link href="/orders/review" className="workflow-tab">Orden</Link>
         </>}
       </div>
     </div>
